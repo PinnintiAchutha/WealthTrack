@@ -1,8 +1,12 @@
 """Global template context processors for WealthTrack UI."""
 
+import logging
 from typing import Any
 
+from django.db import DatabaseError
 from django.http import HttpRequest
+
+logger = logging.getLogger("wealthtrack")
 
 
 def global_ui_context(request: HttpRequest) -> dict[str, Any]:
@@ -19,7 +23,8 @@ def global_ui_context(request: HttpRequest) -> dict[str, Any]:
             currency = prefs.default_currency
         try:
             unread_notifications = user.notifications.filter(is_read=False).count()
-        except Exception:
+        except DatabaseError as exc:
+            logger.debug("Unable to fetch unread notification count: %s", exc)
             unread_notifications = 0
 
     return {

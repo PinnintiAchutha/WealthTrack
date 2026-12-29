@@ -1,12 +1,15 @@
 """Middleware to capture user activity history."""
 
+import logging
 import time
 
+from django.db import DatabaseError
 from django.http import HttpRequest, HttpResponse
 from django.utils.deprecation import MiddlewareMixin
 
 from .services import AuditService
 
+logger = logging.getLogger("wealthtrack")
 EXCLUDED_PREFIXES = ("/static/", "/media/", "/favicon.ico")
 
 
@@ -34,6 +37,6 @@ class AuditActivityMiddleware(MiddlewareMixin):
                     duration_ms=duration_ms,
                     ip_address=ip or None,
                 )
-            except Exception:
-                pass
+            except DatabaseError as exc:
+                logger.warning("Failed to record user activity log: %s", exc)
         return response
