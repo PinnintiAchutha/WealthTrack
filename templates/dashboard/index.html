@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Financial Dashboard — WealthTrack{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h3 class="fw-bold mb-0">Financial Dashboard</h3>
+        <p class="text-muted small mb-0">Period: {{ data.period_start }} to {{ data.period_end }}</p>
+    </div>
+    <form method="get" class="d-flex flex-wrap align-items-center gap-2">
+        <input type="date" name="start_date" value="{{ data.period_start|date:'Y-m-d' }}" class="form-control form-control-sm" style="width:auto;">
+        <input type="date" name="end_date" value="{{ data.period_end|date:'Y-m-d' }}" class="form-control form-control-sm" style="width:auto;">
+        <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel me-1"></i>Apply</button>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="wt-kpi-card">
+            <div class="wt-kpi-label">Total Balance</div>
+            <div class="wt-kpi-value text-primary">{{ ui_currency }} {{ data.total_balance|floatformat:2 }}</div>
+            <div class="small text-muted mt-1">Net Worth: {{ ui_currency }} {{ data.net_worth|floatformat:2 }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="wt-kpi-card">
+            <div class="wt-kpi-label">Period Income</div>
+            <div class="wt-kpi-value text-success">+{{ ui_currency }} {{ data.total_income|floatformat:2 }}</div>
+            <div class="small text-muted mt-1">Portfolio: {{ ui_currency }} {{ data.portfolio_value|floatformat:2 }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="wt-kpi-card">
+            <div class="wt-kpi-label">Period Expenses</div>
+            <div class="wt-kpi-value text-danger">-{{ ui_currency }} {{ data.total_expenses|floatformat:2 }}</div>
+            <div class="small text-muted mt-1">Budget Used: {{ data.budget_utilization_pct }}%</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="wt-kpi-card">
+            <div class="wt-kpi-label">Monthly Savings</div>
+            <div class="wt-kpi-value {% if data.monthly_savings >= 0 %}text-info{% else %}text-danger{% endif %}">{{ ui_currency }} {{ data.monthly_savings|floatformat:2 }}</div>
+            <div class="small text-muted mt-1">Savings Rate: {{ data.savings_rate }}%</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="wt-card p-4 h-100">
+            <h6 class="fw-bold mb-3">6-Month Income vs Expenses Trend</h6>
+            <canvas id="cashflowTrendChart" height="120"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="wt-card p-4 h-100">
+            <h6 class="fw-bold mb-3">Expense Breakdown</h6>
+            <canvas id="expenseBreakdownChart" height="220"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="wt-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0">Recent Transactions</h6>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'income:list' %}" class="btn btn-sm btn-outline-success">+ Income</a>
+                    <a href="{% url 'expenses:list' %}" class="btn btn-sm btn-outline-danger">+ Expense</a>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr><th>Date</th><th>Title</th><th>Category</th><th>Account</th><th class="text-end">Amount</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for txn in data.recent_transactions %}
+                        <tr>
+                            <td class="small text-muted">{{ txn.transaction_date }}</td>
+                            <td class="fw-semibold">{{ txn.title }}</td>
+                            <td><span class="badge bg-secondary bg-opacity-10 text-body">{{ txn.category_name }}</span></td>
+                            <td class="small">{{ txn.account.name }}</td>
+                            <td class="text-end fw-bold {% if txn.transaction_type == 'income' %}text-success{% else %}text-danger{% endif %}">
+                                {% if txn.transaction_type == 'income' %}+{% else %}-{% endif %}{{ txn.amount|floatformat:2 }}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No transactions recorded yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5 d-flex flex-column gap-4">
+        <div class="wt-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0">Budget Utilization</h6>
+                <a href="{% url 'budgets:list' %}" class="small text-decoration-none">Manage</a>
+            </div>
+            {% for item in data.budget_report.items|slice:":4" %}
+            <div class="mb-3">
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="fw-semibold">{{ item.budget.name }}</span>
+                    <span>{{ item.spent_amount }} / {{ item.limit_amount }} ({{ item.utilization_pct }}%)</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                    <div class="progress-bar {% if item.is_overspent %}bg-danger{% elif item.is_warning %}bg-warning{% else %}bg-success{% endif %}" style="width: {{ item.capped_pct }}%;"></div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-muted small mb-0">No active budgets configured.</p>
+            {% endfor %}
+        </div>
+
+        <div class="wt-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0">Savings Goals Progress</h6>
+                <a href="{% url 'savings:list' %}" class="small text-decoration-none">View All</a>
+            </div>
+            {% for goal in data.savings_summary.goals|slice:":3" %}
+            <div class="mb-3">
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="fw-semibold">{{ goal.name }}</span>
+                    <span>{{ goal.progress_pct }}%</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                    <div class="progress-bar bg-info" style="width: {{ goal.progress_pct }}%;"></div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-muted small mb-0">No savings goals created yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const cTheme = wtChartColors();
+new Chart(document.getElementById("cashflowTrendChart"), {
+    type: "bar",
+    data: {
+        labels: {{ trend_labels_json|safe }},
+        datasets: [
+            { label: "Income", data: {{ trend_income_json|safe }}, backgroundColor: "rgba(22, 163, 74, 0.8)", borderRadius: 6 },
+            { label: "Expenses", data: {{ trend_expenses_json|safe }}, backgroundColor: "rgba(220, 38, 38, 0.8)", borderRadius: 6 }
+        ]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            x: { ticks: { color: cTheme.text }, grid: { color: cTheme.grid } },
+            y: { ticks: { color: cTheme.text }, grid: { color: cTheme.grid } }
+        }
+    }
+});
+
+const expLabels = {{ exp_labels_json|safe }};
+if (expLabels.length > 0) {
+    new Chart(document.getElementById("expenseBreakdownChart"), {
+        type: "doughnut",
+        data: {
+            labels: expLabels,
+            datasets: [{ data: {{ exp_values_json|safe }}, backgroundColor: {{ exp_colors_json|safe }} }]
+        },
+        options: { responsive: true, plugins: { legend: { position: "bottom", labels: { color: cTheme.text } } } }
+    });
+}
+</script>
+{% endblock %}

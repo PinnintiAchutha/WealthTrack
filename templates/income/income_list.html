@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Income Management — WealthTrack{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0">Income Management</h3>
+        <p class="text-muted small mb-0">Track salary, freelance, business, rental, and dividend income</p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="wt-kpi-card"><div class="wt-kpi-label">This Month Income</div><div class="wt-kpi-value text-success">{{ ui_currency }} {{ monthly_summary.total_income|floatformat:2 }}</div></div></div>
+    <div class="col-md-4"><div class="wt-kpi-card"><div class="wt-kpi-label">{{ yearly_report.year }} Total Income</div><div class="wt-kpi-value text-primary">{{ ui_currency }} {{ yearly_report.total_income|floatformat:2 }}</div></div></div>
+    <div class="col-md-4"><div class="wt-kpi-card"><div class="wt-kpi-label">Monthly Average</div><div class="wt-kpi-value">{{ ui_currency }} {{ yearly_report.monthly_average|floatformat:2 }}</div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="wt-card p-4 mb-4">
+            <h6 class="fw-bold mb-3">Monthly Income Trend ({{ yearly_report.year }})</h6>
+            <canvas id="incomeYearlyChart" height="100"></canvas>
+        </div>
+        <div class="wt-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0">Income History</h6>
+                <form method="get" class="d-flex gap-2">
+                    <input type="text" name="q" value="{{ search_q }}" class="form-control form-control-sm" placeholder="Search income...">
+                    <button class="btn btn-sm btn-outline-primary">Search</button>
+                </form>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead><tr><th>Date</th><th>Title</th><th>Category</th><th>Account</th><th class="text-end">Amount</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                        {% for txn in page_obj %}
+                        <tr>
+                            <td class="small">{{ txn.transaction_date }}</td>
+                            <td class="fw-semibold">{{ txn.title }}</td>
+                            <td><span class="badge bg-success bg-opacity-10 text-success">{{ txn.category_name }}</span></td>
+                            <td class="small">{{ txn.account.name }}</td>
+                            <td class="text-end fw-bold text-success">+{{ txn.amount|floatformat:2 }}</td>
+                            <td class="text-end">
+                                <a href="{% url 'income:edit' txn.id %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <form action="{% url 'income:delete' txn.id %}" method="post" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-center text-muted py-4">No income entries yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 d-flex flex-column gap-4">
+        <div class="wt-card p-4">
+            <h6 class="fw-bold mb-3">Add Income</h6>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_income">
+                {% for field in form %}
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">{{ field.label }}</label>
+                    {{ field }}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-success w-100 mt-2">Record Income</button>
+            </form>
+        </div>
+        <div class="wt-card p-4">
+            <h6 class="fw-bold mb-3">Add Custom Income Category</h6>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_category">
+                {% for field in cat_form %}
+                <div class="mb-2"><label class="form-label small">{{ field.label }}</label>{{ field }}</div>
+                {% endfor %}
+                <button type="submit" class="btn btn-outline-success w-100 mt-2">Add Category</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+new Chart(document.getElementById("incomeYearlyChart"), {
+    type: "line",
+    data: {
+        labels: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+        datasets: [{ label: "Income", data: {{ monthly_series_json|safe }}, borderColor: "#16a34a", backgroundColor: "rgba(22,163,74,0.12)", fill: true, tension: 0.3 }]
+    }
+});
+</script>
+{% endblock %}

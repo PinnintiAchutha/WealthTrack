@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Accounts — WealthTrack{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0">Financial Accounts</h3>
+        <p class="text-muted small mb-0">Manage bank accounts, cards, wallets, and inter-account transfers</p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="wt-kpi-card"><div class="wt-kpi-label">Total Assets</div><div class="wt-kpi-value text-success">{{ ui_currency }} {{ summary.total_assets|floatformat:2 }}</div></div></div>
+    <div class="col-md-4"><div class="wt-kpi-card"><div class="wt-kpi-label">Total Liabilities</div><div class="wt-kpi-value text-danger">{{ ui_currency }} {{ summary.total_liabilities|floatformat:2 }}</div></div></div>
+    <div class="col-md-4"><div class="wt-kpi-card"><div class="wt-kpi-label">Net Worth</div><div class="wt-kpi-value text-primary">{{ ui_currency }} {{ summary.net_worth|floatformat:2 }}</div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="wt-card p-4 mb-4">
+            <h6 class="fw-bold mb-3">Your Accounts ({{ summary.account_count }})</h6>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead><tr><th>Name</th><th>Type</th><th>Institution</th><th>Currency</th><th class="text-end">Balance</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                        {% for acc in accounts %}
+                        <tr>
+                            <td class="fw-semibold"><span class="badge me-2" style="background:{{ acc.color }};">&nbsp;</span>{{ acc.name }}</td>
+                            <td class="small">{{ acc.get_account_type_display }}</td>
+                            <td class="small text-muted">{{ acc.institution|default:"-" }}</td>
+                            <td>{{ acc.currency }}</td>
+                            <td class="text-end fw-bold">{{ acc.balance|floatformat:2 }}</td>
+                            <td class="text-end">
+                                <a href="{% url 'accounts:edit' acc.id %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <form action="{% url 'accounts:delete' acc.id %}" method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Archive</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-center text-muted py-4">No accounts added yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="wt-card p-4">
+            <h6 class="fw-bold mb-3">Recent Transfers</h6>
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Date</th><th>From</th><th>To</th><th class="text-end">Amount</th></tr></thead>
+                <tbody>
+                    {% for tr in transfers %}
+                    <tr><td>{{ tr.transfer_date }}</td><td>{{ tr.from_account.name }}</td><td>{{ tr.to_account.name }}</td><td class="text-end fw-semibold">{{ tr.amount }}</td></tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-muted text-center">No transfers recorded.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-lg-4 d-flex flex-column gap-4">
+        <div class="wt-card p-4">
+            <h6 class="fw-bold mb-3">Add Account</h6>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create_account">
+                {% for field in form %}
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">{{ field.label }}</label>
+                    {{ field }}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary w-100 mt-2">Create Account</button>
+            </form>
+        </div>
+        <div class="wt-card p-4">
+            <h6 class="fw-bold mb-3">Transfer Funds</h6>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="transfer">
+                {% for field in transfer_form %}
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">{{ field.label }}</label>
+                    {{ field }}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-outline-primary w-100 mt-2">Execute Transfer</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

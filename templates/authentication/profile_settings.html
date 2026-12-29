@@ -36,11 +36,11 @@
                 {% for field in pref_form %}
                 <div class="mb-3 {% if field.field.widget.input_type == 'checkbox' %}form-check{% endif %}">
                     {% if field.field.widget.input_type == 'checkbox' %}
-                        {{ field }}
-                        <label class="form-check-label">{{ field.label }}</label>
+                    {{ field }}
+                    <label class="form-check-label">{{ field.label }}</label>
                     {% else %}
-                        <label class="form-label small fw-semibold">{{ field.label }}</label>
-                        {{ field }}
+                    <label class="form-label small fw-semibold">{{ field.label }}</label>
+                    {{ field }}
                     {% endif %}
                 </div>
                 {% endfor %}
