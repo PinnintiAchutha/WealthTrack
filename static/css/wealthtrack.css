@@ -163,6 +163,7 @@ body {
         left: 0;
         transform: translateX(-100%);
     }
+
     .wt-sidebar.show {
         transform: translateX(0);
     }
