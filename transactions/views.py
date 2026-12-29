@@ -1,7 +1,7 @@
 """Web and REST API views for transactions, global search, and financial calendar."""
 
-from datetime import date
 import json
+from datetime import date
 
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
@@ -14,7 +14,7 @@ from accounts.models import Account
 from core.permissions import IsOwnerOrAdmin
 from core.utils import get_month_bounds
 
-from .models import ExpenseCategory, IncomeCategory, Transaction, TransactionTag
+from .models import Transaction, TransactionTag
 from .serializers import (
     ExpenseCategorySerializer,
     IncomeCategorySerializer,

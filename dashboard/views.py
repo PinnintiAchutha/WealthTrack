@@ -1,7 +1,7 @@
 """Web and REST API views for the main Financial Dashboard."""
 
-from datetime import date
 import json
+from datetime import date
 
 from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest, HttpResponse

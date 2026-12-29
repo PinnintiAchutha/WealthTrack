@@ -1,14 +1,13 @@
 """Offline forecasting service using moving averages, linear regression, and Scikit-learn."""
 
-from datetime import date
-from decimal import Decimal
 import math
+from decimal import Decimal
 from typing import Any
 
+import numpy as np
 from dateutil.relativedelta import relativedelta
 from django.db.models import Sum
 from django.utils import timezone
-import numpy as np
 from sklearn.linear_model import LinearRegression, Ridge
 
 from core.utils import get_month_bounds

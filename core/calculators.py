@@ -1,7 +1,6 @@
 """Local offline financial calculators (compound interest, retirement, debt payoff, savings)."""
 
 from decimal import Decimal
-import math
 from typing import Any
 
 from core.utils import quantize_money

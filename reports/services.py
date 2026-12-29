@@ -1,10 +1,10 @@
 """Services for CSV import/export, Excel workbooks, PDF reports, and JSON backup/restore."""
 
 import csv
-from datetime import date
-from decimal import Decimal, InvalidOperation
 import io
 import json
+from datetime import date
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from django.db import transaction
@@ -23,7 +23,7 @@ from core.validators import sanitize_csv_cell
 from investments.models import Investment
 from loans.models import Loan
 from savings.models import SavingsGoal
-from transactions.models import ExpenseCategory, IncomeCategory, Transaction
+from transactions.models import Transaction
 from transactions.services import TransactionService
 
 from .models import FinancialReport, ImportJob

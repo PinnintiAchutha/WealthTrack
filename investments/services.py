@@ -38,10 +38,10 @@ class InvestmentService:
             old_cost = investment.quantity * investment.average_buy_price
             new_cost = (qty * price) + fee
             total_qty = investment.quantity + qty
-            if total_qty > Decimal("0"):
+            if total_qty > Decimal(0):
                 investment.average_buy_price = (old_cost + new_cost) / total_qty
             investment.quantity = total_qty
-            if investment.current_manual_price == Decimal("0"):
+            if investment.current_manual_price == Decimal(0):
                 investment.current_manual_price = price
         elif action_type == InvestmentTransaction.ActionType.SELL:
             if qty > investment.quantity:

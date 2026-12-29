@@ -123,6 +123,6 @@ class RecurringService:
         return {
             "subscription_count": len(subs),
             "monthly_equivalent_cost": quantize_money(monthly_equiv),
-            "annual_equivalent_cost": quantize_money(monthly_equiv * Decimal("12")),
+            "annual_equivalent_cost": quantize_money(monthly_equiv * Decimal(12)),
             "subscriptions": subs,
         }

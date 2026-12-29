@@ -21,10 +21,10 @@ def test_investment_buy_sell_cost_basis_and_pnl(standard_user):
         asset_class=Investment.AssetClass.ETF,
     )
     InvestmentService.record_transaction(
-        standard_user, inv, InvestmentTransaction.ActionType.BUY, Decimal("10"), Decimal("100.00")
+        standard_user, inv, InvestmentTransaction.ActionType.BUY, Decimal(10), Decimal("100.00")
     )
     InvestmentService.record_transaction(
-        standard_user, inv, InvestmentTransaction.ActionType.BUY, Decimal("10"), Decimal("120.00")
+        standard_user, inv, InvestmentTransaction.ActionType.BUY, Decimal(10), Decimal("120.00")
     )
     inv.refresh_from_db()
     assert inv.quantity == Decimal("20.0000")
@@ -37,7 +37,7 @@ def test_investment_buy_sell_cost_basis_and_pnl(standard_user):
 
     with pytest.raises(WealthTrackError):
         InvestmentService.record_transaction(
-            standard_user, inv, InvestmentTransaction.ActionType.SELL, Decimal("50"), Decimal("135.00")
+            standard_user, inv, InvestmentTransaction.ActionType.SELL, Decimal(50), Decimal("135.00")
         )
 
 

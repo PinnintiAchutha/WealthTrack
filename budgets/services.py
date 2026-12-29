@@ -7,7 +7,12 @@ from typing import Any
 from django.db.models import Sum
 from django.utils import timezone
 
-from core.utils import get_month_bounds, get_week_bounds, get_year_bounds, quantize_money
+from core.utils import (
+    get_month_bounds,
+    get_week_bounds,
+    get_year_bounds,
+    quantize_money,
+)
 from transactions.models import Transaction
 
 from .models import Budget, BudgetAlert

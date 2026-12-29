@@ -1,6 +1,6 @@
 """Tests for Budgets, Savings Goals, and Recurring Transactions."""
 
-from datetime import date, timedelta
+from datetime import date
 from decimal import Decimal
 
 import pytest

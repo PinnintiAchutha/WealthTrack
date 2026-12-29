@@ -7,7 +7,6 @@ import pytest
 from django.urls import reverse
 from rest_framework.test import APIClient
 
-from accounts.models import Account
 from accounts.services import AccountService
 from budgets.models import Budget
 from core.calculators import FinancialCalculators
@@ -20,7 +19,6 @@ from recurring.models import RecurringTransaction
 from savings.models import SavingsGoal
 from transactions.models import Transaction
 from transactions.services import TransactionService
-
 
 PROTECTED_WEB_ROUTES = [
     "dashboard:index",
