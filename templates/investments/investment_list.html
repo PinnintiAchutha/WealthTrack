@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Investments — WealthTrack{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0">Investment Portfolio</h3>
+        <p class="text-muted small mb-0">Stocks, Mutual Funds, Fixed Deposits &amp; Gold (Manual Valuations — Zero External APIs)</p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="wt-kpi-card"><div class="wt-kpi-label">Cost Basis</div><div class="wt-kpi-value">{{ ui_currency }} {{ summary.total_cost_basis|floatformat:2 }}</div></div></div>
+    <div class="col-md-3"><div class="wt-kpi-card"><div class="wt-kpi-label">Current Valuation</div><div class="wt-kpi-value text-primary">{{ ui_currency }} {{ summary.total_value|floatformat:2 }}</div></div></div>
+    <div class="col-md-3"><div class="wt-kpi-card"><div class="wt-kpi-label">Unrealized P&amp;L</div><div class="wt-kpi-value {% if summary.unrealized_pnl >= 0 %}text-success{% else %}text-danger{% endif %}">{{ ui_currency }} {{ summary.unrealized_pnl|floatformat:2 }}</div></div></div>
+    <div class="col-md-3"><div class="wt-kpi-card"><div class="wt-kpi-label">Total Return</div><div class="wt-kpi-value {% if summary.return_pct >= 0 %}text-success{% else %}text-danger{% endif %}">{{ summary.return_pct }}%</div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="wt-card p-4 mb-4">
+            <h6 class="fw-bold mb-3">Holdings ({{ summary.holding_count }})</h6>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead><tr><th>Asset</th><th>Class</th><th class="text-end">Qty</th><th class="text-end">Avg Buy</th><th class="text-end">Manual Price</th><th class="text-end">P&amp;L</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                        {% for inv in summary.holdings %}
+                        <tr>
+                            <td class="fw-semibold">{{ inv.name }} <span class="small text-muted">{{ inv.symbol_or_code }}</span></td>
+                            <td><span class="badge bg-primary bg-opacity-10 text-primary">{{ inv.get_asset_class_display }}</span></td>
+                            <td class="text-end">{{ inv.quantity|floatformat:2 }}</td>
+                            <td class="text-end">{{ inv.average_buy_price|floatformat:2 }}</td>
+                            <td class="text-end">{{ inv.current_manual_price|floatformat:2 }}</td>
+                            <td class="text-end fw-bold {% if inv.unrealized_pnl >= 0 %}text-success{% else %}text-danger{% endif %}">{{ inv.unrealized_pnl|floatformat:2 }} ({{ inv.return_pct }}%)</td>
+                            <td class="text-end">
+                                <a href="{% url 'investments:edit' inv.id %}" class="btn btn-sm btn-outline-primary">Valuate</a>
+                                <form action="{% url 'investments:delete' inv.id %}" method="post" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7" class="text-center text-muted py-4">No investment holdings recorded.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="wt-card p-4">
+            <h6 class="fw-bold mb-3">Asset Allocation</h6>
+            <canvas id="allocationChart" height="120"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4 d-flex flex-column gap-4">
+        <div class="wt-card p-4">
+            <h6 class="fw-bold mb-3">Add Holding</h6>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="create_investment">
+                {% for field in form %}<div class="mb-2"><label class="form-label small fw-semibold">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+                <button type="submit" class="btn btn-primary w-100 mt-2">Add Investment</button>
+            </form>
+        </div>
+        <div class="wt-card p-4">
+            <h6 class="fw-bold mb-3">Record Buy / Sell / Dividend</h6>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="record_txn">
+                {% for field in txn_form %}<div class="mb-2"><label class="form-label small fw-semibold">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+                <button type="submit" class="btn btn-outline-primary w-100 mt-2">Record Transaction</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const aLabels = {{ alloc_labels_json|safe }};
+if (aLabels.length > 0) {
+    new Chart(document.getElementById("allocationChart"), {
+        type: "pie",
+        data: { labels: aLabels, datasets: [{ data: {{ alloc_values_json|safe }}, backgroundColor: ["#2563eb","#16a34a","#d97706","#9333ea","#0ea5e9","#dc2626"] }] }
+    });
+}
+</script>
+{% endblock %}
