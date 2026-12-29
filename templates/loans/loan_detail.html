@@ -2,16 +2,36 @@
 {% block title %}{{ loan.name }} Schedule — WealthTrack{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <div><h3 class="fw-bold mb-0">{{ loan.name }} — Amortization Schedule</h3><p class="text-muted small mb-0">EMI: {{ loan.emi_amount }} | Rate: {{ loan.annual_interest_rate }}% | Outstanding: {{ loan.outstanding_balance }}</p></div>
+    <div>
+        <h3 class="fw-bold mb-0">{{ loan.name }} — Amortization Schedule</h3>
+        <p class="text-muted small mb-0">EMI: {{ loan.emi_amount }} | Rate: {{ loan.annual_interest_rate }}% |
+            Outstanding: {{ loan.outstanding_balance }}</p>
+    </div>
     <a href="{% url 'loans:list' %}" class="btn btn-outline-secondary">Back to Loans</a>
 </div>
 <div class="wt-card p-4">
     <div class="table-responsive">
         <table class="table table-sm table-hover">
-            <thead><tr><th>#</th><th>Due Date</th><th class="text-end">EMI</th><th class="text-end">Principal</th><th class="text-end">Interest</th><th class="text-end">Remaining Balance</th></tr></thead>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Due Date</th>
+                    <th class="text-end">EMI</th>
+                    <th class="text-end">Principal</th>
+                    <th class="text-end">Interest</th>
+                    <th class="text-end">Remaining Balance</th>
+                </tr>
+            </thead>
             <tbody>
                 {% for row in schedule %}
-                <tr><td>{{ row.installment }}</td><td>{{ row.due_date }}</td><td class="text-end">{{ row.emi }}</td><td class="text-end text-success">{{ row.principal }}</td><td class="text-end text-danger">{{ row.interest }}</td><td class="text-end fw-bold">{{ row.remaining_balance }}</td></tr>
+                <tr>
+                    <td>{{ row.installment }}</td>
+                    <td>{{ row.due_date }}</td>
+                    <td class="text-end">{{ row.emi }}</td>
+                    <td class="text-end text-success">{{ row.principal }}</td>
+                    <td class="text-end text-danger">{{ row.interest }}</td>
+                    <td class="text-end fw-bold">{{ row.remaining_balance }}</td>
+                </tr>
                 {% endfor %}
             </tbody>
         </table>

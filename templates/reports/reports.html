@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Reports & Import/Export — WealthTrack{% endblock %}
+{% block content %}
+<div class="mb-4">
+    <h3 class="fw-bold mb-0">Reports, Import/Export &amp; Backup</h3>
+    <p class="text-muted small mb-0">Generate PDF, Excel, and CSV reports, import bank CSVs, or backup/restore local data</p>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="wt-card p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="bi bi-file-earmark-arrow-down text-primary me-2"></i>Export Reports</h5>
+            <form method="get" class="row g-2 mb-3">
+                <div class="col-md-6"><label class="form-label small">Start Date</label><input type="date" id="expStart" class="form-control form-control-sm"></div>
+                <div class="col-md-6"><label class="form-label small">End Date</label><input type="date" id="expEnd" class="form-control form-control-sm"></div>
+            </form>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'reports:export_pdf' %}" onclick="return appendDates(this)" class="btn btn-danger"><i class="bi bi-file-pdf me-1"></i>Download PDF Report</a>
+                <a href="{% url 'reports:export_xlsx' %}" onclick="return appendDates(this)" class="btn btn-success"><i class="bi bi-file-excel me-1"></i>Download Excel (.xlsx)</a>
+                <a href="{% url 'reports:export_csv' %}" onclick="return appendDates(this)" class="btn btn-outline-primary"><i class="bi bi-filetype-csv me-1"></i>Download CSV</a>
+                <a href="{% url 'reports:export_backup' %}" class="btn btn-outline-secondary"><i class="bi bi-database-down me-1"></i>Full JSON Backup</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="wt-card p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="bi bi-upload text-success me-2"></i>Import Transactions (CSV)</h5>
+            <p class="small text-muted">Expected columns: <code>date, type (income|expense), title, amount, category, merchant, notes</code></p>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="import_csv">
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Target Account</label>
+                    <select name="account" class="form-select form-select-sm" required>
+                        {% for acc in accounts %}<option value="{{ acc.id }}">{{ acc.name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <input type="file" name="csv_file" accept=".csv" class="form-control form-control-sm" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Import CSV</button>
+            </form>
+            <hr>
+            <h6 class="fw-bold small">Restore JSON Backup</h6>
+            <form method="post" enctype="multipart/form-data" class="d-flex gap-2">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="restore_backup">
+                <input type="file" name="backup_file" accept=".json" class="form-control form-control-sm" required>
+                <button type="submit" class="btn btn-outline-warning btn-sm">Restore</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="wt-card p-4">
+            <h6 class="fw-bold mb-3">Recent Import Jobs</h6>
+            <table class="table table-sm mb-0">
+                <thead><tr><th>File</th><th>Imported</th><th>Failed</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for job in import_jobs %}
+                    <tr><td>{{ job.file_name }}</td><td class="text-success">{{ job.imported_rows }}</td><td class="text-danger">{{ job.failed_rows }}</td><td><span class="badge bg-secondary">{{ job.get_status_display }}</span></td></tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-muted text-center">No imports yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="wt-card p-4">
+            <h6 class="fw-bold mb-3">Generated Reports Log</h6>
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Title</th><th>Format</th><th>Rows</th><th>Generated</th></tr></thead>
+                <tbody>
+                    {% for rep in recent_reports %}
+                    <tr><td>{{ rep.title }}</td><td>{{ rep.export_format|upper }}</td><td>{{ rep.row_count }}</td><td class="small text-muted">{{ rep.created_at|date:"Y-m-d H:i" }}</td></tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-muted text-center">No reports generated yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function appendDates(anchor) {
+    const s = document.getElementById("expStart").value;
+    const e = document.getElementById("expEnd").value;
+    const url = new URL(anchor.href, window.location.origin);
+    if (s) url.searchParams.set("start_date", s);
+    if (e) url.searchParams.set("end_date", e);
+    anchor.href = url.toString();
+    return true;
+}
+</script>
+{% endblock %}

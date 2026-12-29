@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Financial Forecasting — WealthTrack{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="fw-bold mb-0">Offline Financial Forecasting <span class="wt-badge-estimate ms-2">ESTIMATE ONLY</span></h3>
+        <p class="text-muted small mb-0">{{ result.disclaimer }}</p>
+    </div>
+    <form method="get" class="d-flex gap-2">
+        <select name="horizon" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="3" {% if horizon == 3 %}selected{% endif %}>3 Months</option>
+            <option value="6" {% if horizon == 6 %}selected{% endif %}>6 Months</option>
+            <option value="12" {% if horizon == 12 %}selected{% endif %}>12 Months</option>
+        </select>
+    </form>
+</div>
+
+<div class="wt-card p-4 mb-4">
+    <h6 class="fw-bold mb-3">Historical vs Estimated Future Expenses &amp; Savings (Scikit-learn)</h6>
+    <canvas id="forecastChart" height="110"></canvas>
+</div>
+
+<div class="wt-card p-4">
+    <h6 class="fw-bold mb-3">Monthly Forecast Breakdown (Estimates)</h6>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th class="text-end">Est. Income</th>
+                    <th class="text-end">Blended Est. Expense</th>
+                    <th class="text-end">Moving Avg</th>
+                    <th class="text-end">Linear Reg</th>
+                    <th class="text-end">Ridge Seasonal</th>
+                    <th class="text-end">Est. Savings</th>
+                    <th class="text-end">Rec. Budget</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in result.forecast %}
+                <tr>
+                    <td class="fw-semibold">{{ row.label }} <span class="badge bg-warning bg-opacity-25 text-warning">Est</span></td>
+                    <td class="text-end text-success">{{ row.estimated_income|floatformat:2 }}</td>
+                    <td class="text-end fw-bold text-danger">{{ row.estimated_expenses|floatformat:2 }}</td>
+                    <td class="text-end small">{{ row.moving_avg_expense|floatformat:2 }}</td>
+                    <td class="text-end small">{{ row.linear_reg_expense|floatformat:2 }}</td>
+                    <td class="text-end small">{{ row.ridge_seasonal_expense|floatformat:2 }}</td>
+                    <td class="text-end fw-semibold text-info">{{ row.estimated_savings|floatformat:2 }}</td>
+                    <td class="text-end">{{ row.recommended_budget|floatformat:2 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+new Chart(document.getElementById("forecastChart"), {
+    type: "line",
+    data: {
+        labels: {{ all_labels_json|safe }},
+        datasets: [
+            { label: "Historical Expenses", data: {{ hist_exp_json|safe }}, borderColor: "#dc2626", tension: 0.25 },
+            { label: "Estimated Expenses", data: {{ fut_exp_json|safe }}, borderColor: "#f59e0b", borderDash: [6, 4], tension: 0.25 },
+            { label: "Estimated Savings", data: {{ fut_sav_json|safe }}, borderColor: "#0ea5e9", borderDash: [6, 4], tension: 0.25 }
+        ]
+    }
+});
+</script>
+{% endblock %}

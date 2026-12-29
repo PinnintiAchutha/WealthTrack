@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Financial Analytics & Health Score — WealthTrack{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div><h3 class="fw-bold mb-0">Financial Analytics &amp; Health Score</h3><p class="text-muted small mb-0">Annual cash flow, spending patterns, and personal financial health ({{ year }})</p></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="wt-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold mb-0">Financial Health Score</h6>
+                <span class="badge bg-primary">{{ health_score.grade }}</span>
+            </div>
+            <div class="display-4 fw-bold text-primary my-2">{{ health_score.total_score }} <span class="fs-5 text-muted">/ 100</span></div>
+            {% for key, item in health_score.breakdown.items %}
+            <div class="d-flex justify-content-between small mt-2">
+                <span class="text-capitalize">{{ key|cut:"_" }}</span>
+                <span class="fw-semibold">{{ item.score }} / {{ item.max }}</span>
+            </div>
+            {% endfor %}
+            <hr>
+            <h6 class="small fw-bold text-muted">Rule-Based Recommendations</h6>
+            <ul class="small ps-3 mb-0">
+                {% for rec in health_score.recommendations %}<li>{{ rec }}</li>{% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="wt-card p-4 h-100">
+            <h6 class="fw-bold mb-3">{{ year }} Monthly Income, Expenses &amp; Savings</h6>
+            <canvas id="annualAnalyticsChart" height="130"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="wt-card p-4 h-100">
+            <h6 class="fw-bold mb-3">Spending by Day of Week</h6>
+            <canvas id="weekdayChart" height="140"></canvas>
+            <div class="row g-2 mt-3 text-center small">
+                <div class="col-4"><div class="p-2 border rounded">Mean: <strong>{{ patterns.mean_expense }}</strong></div></div>
+                <div class="col-4"><div class="p-2 border rounded">Median: <strong>{{ patterns.median_expense }}</strong></div></div>
+                <div class="col-4"><div class="p-2 border rounded">Essential: <strong>{{ patterns.essential_pct }}%</strong></div></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="wt-card p-4 h-100">
+            <h6 class="fw-bold mb-3">Month-over-Month Category Comparison</h6>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead><tr><th>Category</th><th class="text-end">Current</th><th class="text-end">Previous</th><th class="text-end">Change</th></tr></thead>
+                    <tbody>
+                        {% for row in category_comparison %}
+                        <tr>
+                            <td class="fw-semibold">{{ row.category }}</td>
+                            <td class="text-end">{{ row.current_month }}</td>
+                            <td class="text-end text-muted">{{ row.previous_month }}</td>
+                            <td class="text-end {% if row.change_pct > 0 %}text-danger{% else %}text-success{% endif %}">{{ row.change_pct }}%</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">Not enough data yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+new Chart(document.getElementById("annualAnalyticsChart"), {
+    type: "bar",
+    data: {
+        labels: {{ month_labels_json|safe }},
+        datasets: [
+            { label: "Income", data: {{ month_income_json|safe }}, backgroundColor: "rgba(22,163,74,0.8)" },
+            { label: "Expenses", data: {{ month_expenses_json|safe }}, backgroundColor: "rgba(220,38,38,0.8)" },
+            { label: "Savings", data: {{ month_savings_json|safe }}, backgroundColor: "rgba(14,165,233,0.8)" }
+        ]
+    }
+});
+new Chart(document.getElementById("weekdayChart"), {
+    type: "bar",
+    data: {
+        labels: {{ weekday_labels_json|safe }},
+        datasets: [{ label: "Spending", data: {{ weekday_values_json|safe }}, backgroundColor: "rgba(99,102,241,0.8)" }]
+    }
+});
+</script>
+{% endblock %}
