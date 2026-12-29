@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Loans & Debt Management — WealthTrack{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div><h3 class="fw-bold mb-0">Debt &amp; Loan Management</h3><p class="text-muted small mb-0">Track personal, home, education, and credit card debt with EMI schedules</p></div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="wt-kpi-card"><div class="wt-kpi-label">Active Loans</div><div class="wt-kpi-value">{{ summary.active_loan_count }}</div></div></div>
+    <div class="col-md-4"><div class="wt-kpi-card"><div class="wt-kpi-label">Total Outstanding</div><div class="wt-kpi-value text-danger">{{ ui_currency }} {{ summary.total_outstanding|floatformat:2 }}</div></div></div>
+    <div class="col-md-4"><div class="wt-kpi-card"><div class="wt-kpi-label">Monthly EMI Total</div><div class="wt-kpi-value text-warning">{{ ui_currency }} {{ summary.total_monthly_emi|floatformat:2 }}</div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="wt-card p-4 mb-4">
+            <h6 class="fw-bold mb-3">Debt Repayment Progress</h6>
+            <canvas id="loanProgressChart" height="100"></canvas>
+        </div>
+        <div class="wt-card p-4">
+            <h6 class="fw-bold mb-3">Your Loans</h6>
+            {% for loan in summary.loans %}
+            <div class="p-3 border rounded mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <span class="fw-bold">{{ loan.name }}</span>
+                        <span class="badge bg-secondary bg-opacity-10 text-body ms-2">{{ loan.get_loan_type_display }}</span>
+                        <span class="badge {% if loan.status == 'paid_off' %}bg-success{% else %}bg-warning text-dark{% endif %} ms-1">{{ loan.get_status_display }}</span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'loans:detail' loan.id %}" class="btn btn-sm btn-outline-primary">Schedule</a>
+                        <form action="{% url 'loans:delete' loan.id %}" method="post">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between small text-muted mb-1">
+                    <span>Outstanding: {{ loan.outstanding_balance }} / {{ loan.principal_amount }}</span>
+                    <span>EMI: {{ loan.emi_amount }} @ {{ loan.annual_interest_rate }}% ({{ loan.repayment_progress_pct }}% paid)</span>
+                </div>
+                <div class="progress" style="height: 8px;"><div class="progress-bar bg-success" style="width: {{ loan.repayment_progress_pct }}%;"></div></div>
+            </div>
+            {% empty %}
+            <p class="text-muted text-center py-4 mb-0">No loans or debts recorded.</p>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="col-lg-4 d-flex flex-column gap-4">
+        <div class="wt-card p-4">
+            <h6 class="fw-bold mb-3">Record Payment</h6>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="record_payment">
+                {% for field in payment_form %}<div class="mb-2"><label class="form-label small fw-semibold">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+                <button type="submit" class="btn btn-success w-100 mt-2">Record Payment</button>
+            </form>
+        </div>
+        <div class="wt-card p-4">
+            <h6 class="fw-bold mb-3">Add Loan / Debt</h6>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="create_loan">
+                {% for field in form %}<div class="mb-2"><label class="form-label small fw-semibold">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+                <button type="submit" class="btn btn-primary w-100 mt-2">Add Loan</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+new Chart(document.getElementById("loanProgressChart"), {
+    type: "bar",
+    data: {
+        labels: {{ chart_labels_json|safe }},
+        datasets: [
+            { label: "Paid Principal", data: {{ chart_paid_json|safe }}, backgroundColor: "rgba(22, 163, 74, 0.8)" },
+            { label: "Outstanding", data: {{ chart_outstanding_json|safe }}, backgroundColor: "rgba(220, 38, 38, 0.8)" }
+        ]
+    },
+    options: { scales: { x: { stacked: true }, y: { stacked: true } } }
+});
+</script>
+{% endblock %}

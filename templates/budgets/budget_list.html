@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Budgets — WealthTrack{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div><h3 class="fw-bold mb-0">Budget Management</h3><p class="text-muted small mb-0">Monthly, weekly, and category budgets with overspending alerts</p></div>
+</div>
+
+{% if alerts %}
+<div class="wt-card p-3 mb-4 border-warning">
+    <h6 class="fw-bold text-warning mb-2"><i class="bi bi-exclamation-triangle-fill me-2"></i>Active Budget Alerts</h6>
+    {% for alert in alerts %}
+    <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
+        <span class="small">{{ alert.message }}</span>
+        <form action="{% url 'budgets:ack_alert' alert.id %}" method="post">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Acknowledge</button></form>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="wt-kpi-card"><div class="wt-kpi-label">Active Budgets</div><div class="wt-kpi-value">{{ report.budget_count }}</div></div></div>
+    <div class="col-md-3"><div class="wt-kpi-card"><div class="wt-kpi-label">Total Limit</div><div class="wt-kpi-value text-primary">{{ ui_currency }} {{ report.total_limit|floatformat:2 }}</div></div></div>
+    <div class="col-md-3"><div class="wt-kpi-card"><div class="wt-kpi-label">Total Spent</div><div class="wt-kpi-value text-danger">{{ ui_currency }} {{ report.total_spent|floatformat:2 }}</div></div></div>
+    <div class="col-md-3"><div class="wt-kpi-card"><div class="wt-kpi-label">Overspent</div><div class="wt-kpi-value text-warning">{{ report.overspent_count }}</div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="wt-card p-4 mb-4">
+            <h6 class="fw-bold mb-3">Budget vs Actual Comparison</h6>
+            <canvas id="budgetCompareChart" height="110"></canvas>
+        </div>
+        <div class="wt-card p-4">
+            <h6 class="fw-bold mb-3">Configured Budgets</h6>
+            {% for item in report.items %}
+            <div class="p-3 border rounded mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <span class="fw-bold">{{ item.budget.name }}</span>
+                        <span class="badge bg-secondary bg-opacity-10 text-body ms-2">{{ item.budget.get_period_type_display }}</span>
+                        {% if item.is_overspent %}<span class="badge bg-danger ms-1">Overspent</span>{% elif item.is_warning %}<span class="badge bg-warning text-dark ms-1">Near Limit</span>{% endif %}
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'budgets:edit' item.budget.id %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <form action="{% url 'budgets:delete' item.budget.id %}" method="post">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between small text-muted mb-1">
+                    <span>Spent: {{ item.spent_amount }} / {{ item.limit_amount }}</span>
+                    <span>{{ item.utilization_pct }}% (Remaining: {{ item.remaining_amount }})</span>
+                </div>
+                <div class="progress" style="height: 10px;">
+                    <div class="progress-bar {% if item.is_overspent %}bg-danger{% elif item.is_warning %}bg-warning{% else %}bg-success{% endif %}" style="width: {{ item.capped_pct }}%;"></div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-muted text-center py-4 mb-0">No budgets created yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="wt-card p-4">
+            <h6 class="fw-bold mb-3">Create Budget</h6>
+            <form method="post">{% csrf_token %}
+                {% for field in form %}
+                <div class="mb-2 {% if field.field.widget.input_type == 'checkbox' %}form-check{% endif %}">
+                    {% if field.field.widget.input_type == 'checkbox' %}{{ field }} <label class="form-check-label small">{{ field.label }}</label>
+                    {% else %}<label class="form-label small fw-semibold">{{ field.label }}</label>{{ field }}{% endif %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary w-100 mt-2">Create Budget</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+new Chart(document.getElementById("budgetCompareChart"), {
+    type: "bar",
+    data: {
+        labels: {{ chart_labels_json|safe }},
+        datasets: [
+            { label: "Limit", data: {{ chart_limits_json|safe }}, backgroundColor: "rgba(37, 99, 235, 0.7)" },
+            { label: "Spent", data: {{ chart_spent_json|safe }}, backgroundColor: "rgba(220, 38, 38, 0.8)" }
+        ]
+    }
+});
+</script>
+{% endblock %}
