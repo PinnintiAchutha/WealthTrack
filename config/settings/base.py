@@ -4,8 +4,8 @@ Base Django settings for WealthTrack Personal Finance Management Platform.
 Zero external API keys are required; all processing operates locally.
 """
 
-from datetime import timedelta
 import os
+from datetime import timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv

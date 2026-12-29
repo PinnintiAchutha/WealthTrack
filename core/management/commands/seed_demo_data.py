@@ -1,6 +1,6 @@
 """Management command to seed realistic local demo data for WealthTrack."""
 
-from datetime import date, timedelta
+from datetime import timedelta
 from decimal import Decimal
 
 from dateutil.relativedelta import relativedelta
@@ -109,12 +109,12 @@ class Command(BaseCommand):
 
         Investment.objects.create(
             user=user, name="S&P 500 Index Fund", symbol_or_code="SP500",
-            asset_class=Investment.AssetClass.MUTUAL_FUND, quantity=Decimal("120"),
+            asset_class=Investment.AssetClass.MUTUAL_FUND, quantity=Decimal(120),
             average_buy_price=Decimal("410.00"), current_manual_price=Decimal("455.00"),
         )
         Investment.objects.create(
             user=user, name="Physical Gold Reserve", symbol_or_code="GOLD",
-            asset_class=Investment.AssetClass.GOLD, quantity=Decimal("50"),
+            asset_class=Investment.AssetClass.GOLD, quantity=Decimal(50),
             average_buy_price=Decimal("65.00"), current_manual_price=Decimal("74.00"),
         )
 

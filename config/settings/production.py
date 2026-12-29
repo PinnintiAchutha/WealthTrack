@@ -2,11 +2,11 @@
 
 import os
 
-from .base import *  # noqa: F401, F403
+from .base import *
 
 DEBUG = False
 
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", SECRET_KEY)  # noqa: F405
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", SECRET_KEY)
 
 DATABASES = {
     "default": {

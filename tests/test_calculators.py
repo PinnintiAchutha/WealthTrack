@@ -47,9 +47,9 @@ def test_avalanche_saves_more_or_equal_interest_than_snowball():
 
 @pytest.mark.unit
 @pytest.mark.parametrize("cur,target,dep,rate,expected_gt_zero", [
-    (Decimal("1000"), Decimal("1000"), Decimal("100"), Decimal("0"), False),
-    (Decimal("0"), Decimal("1200"), Decimal("100"), Decimal("0"), True),
-    (Decimal("500"), Decimal("5000"), Decimal("250"), Decimal("4.5"), True),
+    (Decimal(1000), Decimal(1000), Decimal(100), Decimal(0), False),
+    (Decimal(0), Decimal(1200), Decimal(100), Decimal(0), True),
+    (Decimal(500), Decimal(5000), Decimal(250), Decimal("4.5"), True),
 ])
 def test_savings_time_to_goal(cur, target, dep, rate, expected_gt_zero):
     months = FinancialCalculators.savings_time_to_goal(cur, target, dep, rate)

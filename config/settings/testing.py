@@ -1,6 +1,6 @@
 """Testing settings for WealthTrack."""
 
-from .base import *  # noqa: F401, F403
+from .base import *
 
 DEBUG = False
 
@@ -17,4 +17,4 @@ PASSWORD_HASHERS = [
 
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 
-REST_FRAMEWORK["DEFAULT_THROTTLE_CLASSES"] = []  # noqa: F405
+REST_FRAMEWORK["DEFAULT_THROTTLE_CLASSES"] = []

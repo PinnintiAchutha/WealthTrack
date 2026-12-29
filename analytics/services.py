@@ -4,15 +4,20 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
+import numpy as np
+import pandas as pd
 from dateutil.relativedelta import relativedelta
 from django.db.models import Sum
 from django.utils import timezone
-import numpy as np
-import pandas as pd
 
 from accounts.services import AccountService
 from budgets.services import BudgetService
-from core.utils import calculate_percentage_change, get_month_bounds, get_year_bounds, quantize_money
+from core.utils import (
+    calculate_percentage_change,
+    get_month_bounds,
+    get_year_bounds,
+    quantize_money,
+)
 from investments.services import InvestmentService
 from loans.services import LoanService
 from savings.services import SavingsService

@@ -1,11 +1,15 @@
 """User, UserProfile, UserPreference, and local password reset models."""
 
-from datetime import timedelta
-from decimal import Decimal
 import secrets
 import uuid
+from datetime import timedelta
+from decimal import Decimal
 
-from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
+from django.contrib.auth.models import (
+    AbstractBaseUser,
+    BaseUserManager,
+    PermissionsMixin,
+)
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone

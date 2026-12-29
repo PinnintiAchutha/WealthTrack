@@ -29,7 +29,7 @@ class LoanService:
         if annual_rate <= Decimal("0.00"):
             return quantize_money(p / Decimal(n))
 
-        monthly_rate = (annual_rate / Decimal("100.00")) / Decimal("12")
+        monthly_rate = (annual_rate / Decimal("100.00")) / Decimal(12)
         r_float = float(monthly_rate)
         p_float = float(p)
         factor = (1 + r_float) ** n
@@ -46,7 +46,7 @@ class LoanService:
         """Generate a month-by-month amortization schedule."""
         balance = quantize_money(principal)
         emi = LoanService.calculate_emi(principal, annual_interest_rate, tenure_months)
-        monthly_rate = (Decimal(str(annual_interest_rate)) / Decimal("100.00")) / Decimal("12")
+        monthly_rate = (Decimal(str(annual_interest_rate)) / Decimal("100.00")) / Decimal(12)
         ref_date = start_date or timezone.localdate()
 
         schedule: list[dict[str, Any]] = []
@@ -83,10 +83,9 @@ class LoanService:
     ) -> LoanPayment:
         """Record a loan payment, split principal vs interest, and update outstanding balance."""
         amt = quantize_money(amount_paid)
-        monthly_rate = (loan.annual_interest_rate / Decimal("100.00")) / Decimal("12")
+        monthly_rate = (loan.annual_interest_rate / Decimal("100.00")) / Decimal(12)
         interest_comp = quantize_money(loan.outstanding_balance * monthly_rate)
-        if interest_comp > amt:
-            interest_comp = amt
+        interest_comp = min(interest_comp, amt)
         principal_comp = quantize_money(min(loan.outstanding_balance, amt - interest_comp))
         new_balance = quantize_money(max(Decimal("0.00"), loan.outstanding_balance - principal_comp))
 

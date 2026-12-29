@@ -2,7 +2,7 @@
 
 from calendar import monthrange
 from datetime import date, timedelta
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 
 CURRENCY_SYMBOLS: dict[str, str] = {
     "USD": "$",
@@ -18,12 +18,12 @@ CURRENCY_SYMBOLS: dict[str, str] = {
 }
 
 
-def quantize_money(amount: Decimal | float | int | str) -> Decimal:
+def quantize_money(amount: Decimal | float | str) -> Decimal:
     """Round a numeric value to 2 decimal places using standard financial rounding."""
     return Decimal(str(amount)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
-def format_currency(amount: Decimal | float | int, currency: str = "USD") -> str:
+def format_currency(amount: Decimal | float, currency: str = "USD") -> str:
     """Format a monetary amount with its currency symbol."""
     dec = quantize_money(amount)
     symbol = CURRENCY_SYMBOLS.get(currency.upper(), f"{currency.upper()} ")

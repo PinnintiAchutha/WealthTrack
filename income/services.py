@@ -73,7 +73,7 @@ class IncomeService:
         return {
             "year": y,
             "total_income": quantize_money(total_year),
-            "monthly_average": quantize_money(total_year / Decimal("12")),
+            "monthly_average": quantize_money(total_year / Decimal(12)),
             "monthly_series": monthly_series,
             "by_stream": by_stream,
         }

@@ -3,8 +3,7 @@
 import pytest
 from django.urls import reverse
 
-from authentication.models import LocalPasswordResetToken, User
-from authentication.services import AuthService, MAX_FAILED_LOGIN_ATTEMPTS
+from authentication.services import MAX_FAILED_LOGIN_ATTEMPTS, AuthService
 from core.exceptions import WealthTrackError
 
 
