@@ -2,14 +2,38 @@
 {% block title %}Savings Goals — WealthTrack{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <div><h3 class="fw-bold mb-0">Savings &amp; Emergency Fund</h3><p class="text-muted small mb-0">Track goals, monthly contributions, and emergency fund coverage</p></div>
+    <div>
+        <h3 class="fw-bold mb-0">Savings &amp; Emergency Fund</h3>
+        <p class="text-muted small mb-0">Track goals, monthly contributions, and emergency fund coverage</p>
+    </div>
 </div>
 
 <div class="row g-3 mb-4">
-    <div class="col-md-3"><div class="wt-kpi-card"><div class="wt-kpi-label">Total Saved</div><div class="wt-kpi-value text-success">{{ ui_currency }} {{ summary.total_saved|floatformat:2 }}</div></div></div>
-    <div class="col-md-3"><div class="wt-kpi-card"><div class="wt-kpi-label">Target Total</div><div class="wt-kpi-value text-primary">{{ ui_currency }} {{ summary.total_target|floatformat:2 }}</div></div></div>
-    <div class="col-md-3"><div class="wt-kpi-card"><div class="wt-kpi-label">6-Mo Emergency Target</div><div class="wt-kpi-value text-warning">{{ ui_currency }} {{ emergency_fund.recommended_target|floatformat:2 }}</div></div></div>
-    <div class="col-md-3"><div class="wt-kpi-card"><div class="wt-kpi-label">Emergency Coverage</div><div class="wt-kpi-value text-info">{{ emergency_fund.current_coverage_months }} mos</div></div></div>
+    <div class="col-md-3">
+        <div class="wt-kpi-card">
+            <div class="wt-kpi-label">Total Saved</div>
+            <div class="wt-kpi-value text-success">{{ ui_currency }} {{ summary.total_saved|floatformat:2 }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="wt-kpi-card">
+            <div class="wt-kpi-label">Target Total</div>
+            <div class="wt-kpi-value text-primary">{{ ui_currency }} {{ summary.total_target|floatformat:2 }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="wt-kpi-card">
+            <div class="wt-kpi-label">6-Mo Emergency Target</div>
+            <div class="wt-kpi-value text-warning">{{ ui_currency }} {{ emergency_fund.recommended_target|floatformat:2
+                }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="wt-kpi-card">
+            <div class="wt-kpi-label">Emergency Coverage</div>
+            <div class="wt-kpi-value text-info">{{ emergency_fund.current_coverage_months }} mos</div>
+        </div>
+    </div>
 </div>
 
 <div class="row g-4">
@@ -30,14 +54,17 @@
                     </div>
                     <div class="d-flex gap-2">
                         <a href="{% url 'savings:edit' goal.id %}" class="btn btn-sm btn-outline-primary">Edit</a>
-                        <form action="{% url 'savings:delete' goal.id %}" method="post">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+                        <form action="{% url 'savings:delete' goal.id %}" method="post">{% csrf_token %}<button
+                                class="btn btn-sm btn-outline-danger">Delete</button></form>
                     </div>
                 </div>
                 <div class="d-flex justify-content-between small text-muted mb-1">
                     <span>Saved: {{ goal.current_amount }} / {{ goal.target_amount }}</span>
                     <span>{{ goal.progress_pct }}%</span>
                 </div>
-                <div class="progress" style="height: 10px;"><div class="progress-bar bg-info" style="width: {{ goal.progress_pct }}%;"></div></div>
+                <div class="progress" style="height: 10px;">
+                    <div class="progress-bar bg-info" style="width: {{ goal.progress_pct }}%;"></div>
+                </div>
             </div>
             {% empty %}
             <p class="text-muted text-center py-4 mb-0">No savings goals created yet.</p>
@@ -48,14 +75,16 @@
         <div class="wt-card p-4">
             <h6 class="fw-bold mb-3">Add Contribution</h6>
             <form method="post">{% csrf_token %}<input type="hidden" name="action" value="add_contribution">
-                {% for field in contrib_form %}<div class="mb-2"><label class="form-label small fw-semibold">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+                {% for field in contrib_form %}<div class="mb-2"><label class="form-label small fw-semibold">{{
+                        field.label }}</label>{{ field }}</div>{% endfor %}
                 <button type="submit" class="btn btn-success w-100 mt-2">Record Contribution</button>
             </form>
         </div>
         <div class="wt-card p-4">
             <h6 class="fw-bold mb-3">Create Savings Goal</h6>
             <form method="post">{% csrf_token %}<input type="hidden" name="action" value="create_goal">
-                {% for field in form %}<div class="mb-2"><label class="form-label small fw-semibold">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+                {% for field in form %}<div class="mb-2"><label class="form-label small fw-semibold">{{ field.label
+                        }}</label>{{ field }}</div>{% endfor %}
                 <button type="submit" class="btn btn-primary w-100 mt-2">Create Goal</button>
             </form>
         </div>
@@ -64,14 +93,14 @@
 {% endblock %}
 {% block extra_js %}
 <script>
-new Chart(document.getElementById("savingsProgressChart"), {
-    type: "bar",
-    data: {
-        labels: {{ chart_labels_json|safe }},
+    new Chart(document.getElementById("savingsProgressChart"), {
+        type: "bar",
+        data: {
+            labels: {{ chart_labels_json| safe }},
         datasets: [
-            { label: "Saved", data: {{ chart_saved_json|safe }}, backgroundColor: "rgba(14, 165, 233, 0.8)" },
-            { label: "Target", data: {{ chart_targets_json|safe }}, backgroundColor: "rgba(148, 163, 184, 0.4)" }
-        ]
+        { label: "Saved", data: {{ chart_saved_json| safe }}, backgroundColor: "rgba(14, 165, 233, 0.8)" },
+        { label: "Target", data: {{ chart_targets_json| safe }}, backgroundColor: "rgba(148, 163, 184, 0.4)" }
+    ]
     }
 });
 </script>

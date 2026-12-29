@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Admin Console — WealthTrack{% endblock %}
+{% block content %}
+<div class="mb-4">
+    <h3 class="fw-bold mb-0">Enterprise Admin Console</h3>
+    <p class="text-muted small mb-0">System health, database statistics, user management, categories, and audit logs</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="wt-kpi-card"><div class="wt-kpi-label">System Status</div><div class="wt-kpi-value text-success text-uppercase">{{ health.status }}</div><div class="small text-muted">DB Latency: {{ health.db_latency_ms }} ms</div></div></div>
+    <div class="col-md-3"><div class="wt-kpi-card"><div class="wt-kpi-label">Total Users</div><div class="wt-kpi-value text-primary">{{ db_stats.users }}</div><div class="small text-muted">Active: {{ db_stats.active_users }}</div></div></div>
+    <div class="col-md-3"><div class="wt-kpi-card"><div class="wt-kpi-label">Transactions</div><div class="wt-kpi-value">{{ db_stats.transactions }}</div><div class="small text-muted">Accounts: {{ db_stats.accounts }}</div></div></div>
+    <div class="col-md-3"><div class="wt-kpi-card"><div class="wt-kpi-label">Audit Events</div><div class="wt-kpi-value">{{ db_stats.audit_logs }}</div><div class="small text-muted">Django {{ health.django_version }}</div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="wt-card p-4 mb-4">
+            <h6 class="fw-bold mb-3">User Management</h6>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td class="fw-semibold">{{ u.username }}</td>
+                            <td class="small">{{ u.email }}</td>
+                            <td>
+                                <form action="{% url 'administration:update_user_role' u.id %}" method="post" class="d-flex gap-1">
+                                    {% csrf_token %}
+                                    <select name="role" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
+                                        <option value="standard" {% if u.role == 'standard' %}selected{% endif %}>Standard</option>
+                                        <option value="advisor" {% if u.role == 'advisor' %}selected{% endif %}>Advisor</option>
+                                        <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>Admin</option>
+                                    </select>
+                                </form>
+                            </td>
+                            <td><span class="badge {% if u.is_active %}bg-success{% else %}bg-danger{% endif %}">{% if u.is_active %}Active{% else %}Disabled{% endif %}</span></td>
+                            <td class="text-end">
+                                {% if u != request.user %}
+                                <form action="{% url 'administration:toggle_user_active' u.id %}" method="post">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Toggle Active</button></form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="wt-card p-4">
+            <h6 class="fw-bold mb-3">Recent System Audit Logs</h6>
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Entity</th><th>Description</th></tr></thead>
+                <tbody>
+                    {% for log in audit_logs %}
+                    <tr><td class="small">{{ log.created_at|date:"Y-m-d H:i" }}</td><td class="small">{{ log.user.username|default:"system" }}</td><td><span class="badge bg-secondary">{{ log.action }}</span></td><td class="small">{{ log.entity_type }}</td><td class="small">{{ log.description|truncatechars:60 }}</td></tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-muted text-center">No audit logs recorded.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-lg-4 d-flex flex-column gap-4">
+        <div class="wt-card p-4">
+            <h6 class="fw-bold mb-3">Database Table Counts</h6>
+            <ul class="list-group list-group-flush small">
+                {% for k, v in db_stats.items %}
+                <li class="list-group-item d-flex justify-content-between px-0"><span class="text-capitalize">{{ k|cut:"_" }}</span><strong>{{ v }}</strong></li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="wt-card p-4">
+            <h6 class="fw-bold mb-3">Add System Category</h6>
+            <form method="post" class="mb-3">{% csrf_token %}<input type="hidden" name="action" value="add_system_expense_cat">
+                <div class="input-group input-group-sm"><input type="text" name="name" class="form-control" placeholder="New Expense Category"><button class="btn btn-outline-danger">Add</button></div>
+            </form>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="add_system_income_cat">
+                <div class="input-group input-group-sm"><input type="text" name="name" class="form-control" placeholder="New Income Category"><button class="btn btn-outline-success">Add</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
