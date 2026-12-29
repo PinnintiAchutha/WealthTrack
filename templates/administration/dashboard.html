@@ -63,20 +63,16 @@
                                     {% csrf_token %}
                                     <select name="role" class="form-select form-select-sm" style="width:auto;"
                                         onchange="this.form.submit()">
-                                        <option value="standard" {% if u.role=='standard' %}selected{% endif %}>Standard
-                                        </option>
-                                        <option value="advisor" {% if u.role=='advisor' %}selected{% endif %}>Advisor
-                                        </option>
-                                        <option value="admin" {% if u.role=='admin' %}selected{% endif %}>Admin</option>
+                                        <option value="standard" {% if u.role == 'standard' %}selected{% endif %}>Standard</option>
+                                        <option value="advisor" {% if u.role == 'advisor' %}selected{% endif %}>Advisor</option>
+                                        <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>Admin</option>
                                     </select>
                                 </form>
                             </td>
-                            <td><span class="badge {% if u.is_active %}bg-success{% else %}bg-danger{% endif %}">{% if
-                                    u.is_active %}Active{% else %}Disabled{% endif %}</span></td>
+                            <td><span class="badge {% if u.is_active %}bg-success{% else %}bg-danger{% endif %}">{% if u.is_active %}Active{% else %}Disabled{% endif %}</span></td>
                             <td class="text-end">
                                 {% if u != request.user %}
-                                <form action="{% url 'administration:toggle_user_active' u.id %}" method="post">{%
-                                    csrf_token %}<button class="btn btn-sm btn-outline-secondary">Toggle Active</button>
+                                <form action="{% url 'administration:toggle_user_active' u.id %}" method="post">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Toggle Active</button>
                                 </form>
                                 {% endif %}
                             </td>
