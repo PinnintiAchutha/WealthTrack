@@ -38,6 +38,7 @@
             <div class="nav-section">Intelligence &amp; Ops</div>
             <a class="nav-link {% if request.resolver_match.app_name == 'analytics' %}active{% endif %}" href="{% url 'analytics:index' %}"><i class="bi bi-bar-chart-line"></i>Analytics &amp; Health</a>
             <a class="nav-link {% if request.resolver_match.app_name == 'forecasting' %}active{% endif %}" href="{% url 'forecasting:index' %}"><i class="bi bi-cpu"></i>Forecasting</a>
+            <a class="nav-link {% if request.resolver_match.app_name == 'core' %}active{% endif %}" href="{% url 'core:calculators' %}"><i class="bi bi-calculator"></i>Calculators &amp; Ratios</a>
             <a class="nav-link {% if request.resolver_match.app_name == 'reports' %}active{% endif %}" href="{% url 'reports:index' %}"><i class="bi bi-file-earmark-spreadsheet"></i>Reports &amp; Import</a>
             <a class="nav-link {% if request.resolver_match.app_name == 'notifications' %}active{% endif %}" href="{% url 'notifications:list' %}">
                 <i class="bi bi-bell"></i>Notifications
