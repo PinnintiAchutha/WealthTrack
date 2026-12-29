@@ -25,12 +25,14 @@
                             {{ form.remember_me }}
                             <label class="form-check-label small">Remember me</label>
                         </div>
-                        <a href="{% url 'authentication:password_reset_request' %}" class="small text-decoration-none">Forgot password?</a>
+                        <a href="{% url 'authentication:password_reset_request' %}"
+                            class="small text-decoration-none">Forgot password?</a>
                     </div>
                     <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Sign In</button>
                 </form>
                 <div class="text-center mt-4 small text-muted">
-                    Don't have an account? <a href="{% url 'authentication:register' %}" class="fw-semibold text-decoration-none">Register here</a>
+                    Don't have an account? <a href="{% url 'authentication:register' %}"
+                        class="fw-semibold text-decoration-none">Register here</a>
                 </div>
             </div>
         </div>
