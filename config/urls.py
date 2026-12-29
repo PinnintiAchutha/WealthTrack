@@ -34,7 +34,9 @@ urlpatterns = [
     path("notifications/", include("notifications.urls")),
     path("audit/", include("audit.urls")),
     path("administration/", include("administration.urls")),
+    path("tools/", include("core.urls")),
     # Internal REST API v1
+    path("api/v1/calculators/", include("core.api_urls")),
     path("api/v1/auth/", include("authentication.api_urls")),
     path("api/v1/accounts/", include("accounts.api_urls")),
     path("api/v1/transactions/", include("transactions.api_urls")),
