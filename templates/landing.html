@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}WealthTrack — Enterprise Personal Finance Platform{% endblock %}
+{% block public_content %}
+<nav class="navbar navbar-expand-lg border-bottom bg-body-tertiary">
+    <div class="container">
+        <a class="navbar-brand fw-bold fs-4" href="{% url 'landing' %}"><i class="bi bi-bank2 text-primary me-2"></i>WealthTrack</a>
+        <div class="d-flex gap-2">
+            <a href="{% url 'authentication:login' %}" class="btn btn-outline-primary">Sign In</a>
+            <a href="{% url 'authentication:register' %}" class="btn btn-primary">Get Started</a>
+        </div>
+    </div>
+</nav>
+
+<section class="py-5 bg-primary bg-gradient text-white">
+    <div class="container py-5">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="badge bg-light text-primary mb-3 px-3 py-2">100% Local &amp; Private • Zero External API Keys</span>
+                <h1 class="display-4 fw-bold mb-3">Take Complete Command of Your Financial Life.</h1>
+                <p class="lead opacity-75 mb-4">
+                    WealthTrack unifies multi-account cash flow, smart budgeting, savings goals, manual investment tracking,
+                    loan amortization, Pandas analytics, and offline Scikit-learn forecasting in one enterprise platform.
+                </p>
+                <div class="d-flex gap-3">
+                    <a href="{% url 'authentication:register' %}" class="btn btn-light btn-lg fw-semibold px-4">Create Free Local Account</a>
+                    <a href="{% url 'authentication:login' %}" class="btn btn-outline-light btn-lg px-4">Sign In</a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card text-dark shadow-lg border-0 rounded-4 p-4">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-shield-lock-fill text-primary me-2"></i>Built for Privacy &amp; Precision</h5>
+                    <ul class="list-unstyled mb-0 d-grid gap-2">
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Multi-Account &amp; Net Worth Tracking</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Budget Alerts &amp; Overspending Detection</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Loan EMI &amp; Amortization Schedules</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Offline Scikit-learn Expense Forecasts</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>CSV, Excel &amp; PDF Financial Reports</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-md-4">
+                <div class="wt-card p-4 h-100">
+                    <i class="bi bi-pie-chart-fill fs-1 text-primary mb-3"></i>
+                    <h5 class="fw-bold">Cash Flow &amp; Budgets</h5>
+                    <p class="text-muted mb-0">Track income streams, categorize expenses, monitor merchants, and prevent overspending.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="wt-card p-4 h-100">
+                    <i class="bi bi-graph-up-arrow fs-1 text-success mb-3"></i>
+                    <h5 class="fw-bold">Investments &amp; Loans</h5>
+                    <p class="text-muted mb-0">Track cost basis, manual valuations, unrealized P&amp;L, and full loan amortization schedules.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="wt-card p-4 h-100">
+                    <i class="bi bi-cpu-fill fs-1 text-warning mb-3"></i>
+                    <h5 class="fw-bold">Health Score &amp; Forecasts</h5>
+                    <p class="text-muted mb-0">Compute your 100-point Financial Health Score and offline regression projections locally.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
