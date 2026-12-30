@@ -14,7 +14,9 @@ from rest_framework.views import APIView
 from accounts.models import Account
 
 from .models import FinancialReport, ImportJob
+from .query_builder import CustomReportBuilder
 from .services import ImportExportService
+from .tax_summary import TaxSummaryReportService
 
 
 def _parse_date(val: str | None) -> date | None:
@@ -158,4 +160,30 @@ class ImportCSVAPIView(APIView):
                 "failed_rows": job.failed_rows,
                 "errors": job.errors,
             }
+        )
+
+
+class CustomReportAPIView(APIView):
+    """API endpoint for Custom Report Builder dynamic aggregations."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request: Request) -> Response:
+        group_by = request.query_params.get("group_by", "payment_method")
+        txn_type = request.query_params.get("transaction_type") or None
+        return Response(CustomReportBuilder.build_report(request.user, group_by=group_by, transaction_type=txn_type))
+
+
+class TaxSummaryAPIView(APIView):
+    """API endpoint for annual tax summary estimation."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request: Request) -> Response:
+        year = request.query_params.get("year")
+        regime = request.query_params.get("regime", "US_SINGLE")
+        return Response(
+            TaxSummaryReportService.generate_annual_tax_summary(
+                request.user, year=int(year) if year else None, regime=regime
+            )
         )
