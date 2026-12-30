@@ -45,7 +45,7 @@
             </div>
         </div>
 
-        <div class="wt-card p-4">
+        <div class="wt-card p-4 mb-4">
             <h6 class="fw-bold mb-3">Recent Transfers</h6>
             <table class="table table-sm mb-0">
                 <thead><tr><th>Date</th><th>From</th><th>To</th><th class="text-end">Amount</th></tr></thead>
@@ -57,6 +57,27 @@
                     {% endfor %}
                 </tbody>
             </table>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="wt-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0"><i class="bi bi-credit-card text-primary me-2"></i>Credit Utilization</h6>
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadCreditUtil()">Refresh</button>
+                    </div>
+                    <div id="creditUtilBox" class="small text-muted">Loading credit utilization...</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="wt-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0"><i class="bi bi-layers text-success me-2"></i>Grouped Summary</h6>
+                        <button type="button" class="btn btn-sm btn-outline-success" onclick="loadGroupedAccounts()">Refresh</button>
+                    </div>
+                    <div id="groupedAccountsBox" class="small text-muted">Loading grouped balances...</div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -91,4 +112,39 @@
         </div>
     </div>
 </div>
+{% endblock %}
+{% block extra_js %}
+<script>
+async function loadCreditUtil() {
+    const box = document.getElementById("creditUtilBox");
+    try {
+        const res = await fetch("/api/v1/accounts/accounts/credit_utilization/");
+        if (!res.ok) { box.textContent = "Unable to load credit utilization."; return; }
+        const data = await res.json();
+        const pct = Number(data.overall_utilization_pct || 0).toFixed(1);
+        const badge = pct > 30 ? "bg-danger" : (pct > 10 ? "bg-warning text-dark" : "bg-success");
+        let html = `<div class="d-flex justify-content-between mb-2"><span>Overall Utilization</span><span class="badge ${badge}">${pct}%</span></div>`;
+        html += `<div class="progress mb-2" style="height:8px;"><div class="progress-bar ${pct > 30 ? 'bg-danger' : 'bg-success'}" style="width:${Math.min(pct, 100)}%"></div></div>`;
+        html += `<div class="text-muted">Total Limit: ${data.total_limit ?? 0} | Used: ${data.total_used ?? 0}</div>`;
+        box.innerHTML = html;
+    } catch (e) { box.textContent = "Error loading credit utilization."; }
+}
+async function loadGroupedAccounts() {
+    const box = document.getElementById("groupedAccountsBox");
+    try {
+        const res = await fetch("/api/v1/accounts/accounts/grouped/");
+        if (!res.ok) { box.textContent = "Unable to load grouped summary."; return; }
+        const data = await res.json();
+        const groups = data.groups || data || {};
+        let html = "<ul class='list-unstyled mb-0'>";
+        for (const [k, v] of Object.entries(groups)) {
+            const total = typeof v === "object" && v !== null ? (v.total_balance ?? v.total ?? JSON.stringify(v)) : v;
+            html += `<li class="d-flex justify-content-between py-1 border-bottom"><span class="text-capitalize">${k.replace(/_/g, " ")}</span><span class="fw-semibold">${total}</span></li>`;
+        }
+        html += "</ul>";
+        box.innerHTML = html;
+    } catch (e) { box.textContent = "Error loading grouped summary."; }
+}
+document.addEventListener("DOMContentLoaded", () => { loadCreditUtil(); loadGroupedAccounts(); });
+</script>
 {% endblock %}
