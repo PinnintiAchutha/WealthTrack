@@ -13,8 +13,11 @@ from rest_framework.response import Response
 from core.exceptions import WealthTrackError
 from core.permissions import IsOwnerOrAdmin
 
+from .credit_analytics import CreditUtilizationService
 from .forms import AccountForm, AccountTransferForm
+from .grouping import AccountGroupingService
 from .models import Account, AccountTransfer
+from .reconciliation import AccountReconciliationService, StatementLine
 from .serializers import AccountSerializer, AccountTransferSerializer
 from .services import AccountService
 
@@ -126,3 +129,34 @@ class AccountViewSet(viewsets.ModelViewSet):
             notes=serializer.validated_data.get("notes", ""),
         )
         return Response(AccountTransferSerializer(transfer).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=False, methods=["get"])
+    def credit_utilization(self, request: Request) -> Response:
+        """Return per-card and aggregate credit utilization analytics."""
+        return Response(CreditUtilizationService.get_user_credit_summary(request.user))
+
+    @action(detail=False, methods=["get"])
+    def grouped(self, request: Request) -> Response:
+        """Return accounts grouped by Liquid Cash, Credit, and Brokerage."""
+        target = request.query_params.get("currency", "USD")
+        return Response(AccountGroupingService.get_grouped_accounts(request.user, target_currency=target))
+
+    @action(detail=True, methods=["post"])
+    def reconcile(self, request: Request, pk=None) -> Response:
+        """Reconcile an account against submitted statement lines."""
+        from datetime import date
+        from decimal import Decimal
+
+        account = self.get_object()
+        raw_lines = request.data.get("lines", [])
+        lines = [
+            StatementLine(
+                entry_date=date.fromisoformat(ln["date"]),
+                amount=Decimal(str(ln["amount"])),
+                transaction_type=ln["type"],
+                description=ln.get("description", ""),
+            )
+            for ln in raw_lines
+        ]
+        ending_balance = Decimal(str(request.data.get("statement_ending_balance", account.balance)))
+        return Response(AccountReconciliationService.reconcile_account(account, lines, ending_balance))
