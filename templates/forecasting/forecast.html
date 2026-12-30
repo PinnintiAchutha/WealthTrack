@@ -3,7 +3,8 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div>
-        <h3 class="fw-bold mb-0">Offline Financial Forecasting <span class="wt-badge-estimate ms-2">ESTIMATE ONLY</span></h3>
+        <h3 class="fw-bold mb-0">Offline Financial Forecasting <span class="wt-badge-estimate ms-2">ESTIMATE ONLY</span>
+        </h3>
         <p class="text-muted small mb-0">{{ result.disclaimer }}</p>
     </div>
     <form method="get" class="d-flex gap-2">
@@ -20,7 +21,7 @@
     <canvas id="forecastChart" height="110"></canvas>
 </div>
 
-<div class="wt-card p-4">
+<div class="wt-card p-4 mb-4">
     <h6 class="fw-bold mb-3">Monthly Forecast Breakdown (Estimates)</h6>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
@@ -39,7 +40,8 @@
             <tbody>
                 {% for row in result.forecast %}
                 <tr>
-                    <td class="fw-semibold">{{ row.label }} <span class="badge bg-warning bg-opacity-25 text-warning">Est</span></td>
+                    <td class="fw-semibold">{{ row.label }} <span
+                            class="badge bg-warning bg-opacity-25 text-warning">Est</span></td>
                     <td class="text-end text-success">{{ row.estimated_income|floatformat:2 }}</td>
                     <td class="text-end fw-bold text-danger">{{ row.estimated_expenses|floatformat:2 }}</td>
                     <td class="text-end small">{{ row.moving_avg_expense|floatformat:2 }}</td>
@@ -53,19 +55,76 @@
         </table>
     </div>
 </div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="wt-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-shield-check text-success me-1"></i>Cash Runway Estimator</h6>
+                <button type="button" class="btn btn-sm btn-outline-success" onclick="loadCashRunway()">Refresh</button>
+            </div>
+            <div id="cashRunwayBox" class="small text-muted">Loading cash runway estimate...</div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="wt-card p-4 h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-graph-up-arrow text-primary me-1"></i>Monte Carlo Wealth Simulation <span class="wt-badge-estimate ms-1">ESTIMATE ONLY</span></h6>
+            <div class="row g-2 mb-3">
+                <div class="col-md-3"><label class="form-label small">Initial Corpus</label><input type="number" id="mcInitial" class="form-control form-control-sm" value="25000"></div>
+                <div class="col-md-3"><label class="form-label small">Monthly Add</label><input type="number" id="mcMonthly" class="form-control form-control-sm" value="1000"></div>
+                <div class="col-md-2"><label class="form-label small">Years</label><input type="number" id="mcYears" class="form-control form-control-sm" value="10"></div>
+                <div class="col-md-2"><label class="form-label small">Return %</label><input type="number" id="mcReturn" class="form-control form-control-sm" value="7" step="0.5"></div>
+                <div class="col-md-2 d-flex align-items-end"><button type="button" class="btn btn-primary btn-sm w-100" onclick="runMonteCarlo()">Simulate</button></div>
+            </div>
+            <div id="monteCarloBox" class="small text-muted">Click Simulate to run 500 local stochastic paths (P10 / P50 / P90).</div>
+        </div>
+    </div>
+</div>
 {% endblock %}
 {% block extra_js %}
 <script>
-new Chart(document.getElementById("forecastChart"), {
-    type: "line",
-    data: {
-        labels: {{ all_labels_json|safe }},
+    new Chart(document.getElementById("forecastChart"), {
+        type: "line",
+        data: {
+            labels: {{ all_labels_json| safe }},
         datasets: [
-            { label: "Historical Expenses", data: {{ hist_exp_json|safe }}, borderColor: "#dc2626", tension: 0.25 },
-            { label: "Estimated Expenses", data: {{ fut_exp_json|safe }}, borderColor: "#f59e0b", borderDash: [6, 4], tension: 0.25 },
-            { label: "Estimated Savings", data: {{ fut_sav_json|safe }}, borderColor: "#0ea5e9", borderDash: [6, 4], tension: 0.25 }
-        ]
+        { label: "Historical Expenses", data: {{ hist_exp_json| safe }}, borderColor: "#dc2626", tension: 0.25 },
+        { label: "Estimated Expenses", data: {{ fut_exp_json| safe }}, borderColor: "#f59e0b", borderDash: [6, 4], tension: 0.25 },
+        { label: "Estimated Savings", data: {{ fut_sav_json| safe }}, borderColor: "#0ea5e9", borderDash: [6, 4], tension: 0.25 }
+    ]
     }
 });
+async function loadCashRunway() {
+    const box = document.getElementById("cashRunwayBox");
+    try {
+        const res = await fetch("/api/v1/forecasting/cash-runway/");
+        if (!res.ok) { box.textContent = "Unable to load cash runway."; return; }
+        const d = await res.json();
+        box.innerHTML = `<div class="d-flex justify-content-between py-1 border-bottom"><span>Liquid Cash</span><strong>${d.liquid_cash ?? 0}</strong></div>`
+            + `<div class="d-flex justify-content-between py-1 border-bottom"><span>Monthly Burn Rate</span><strong>${d.monthly_burn_rate ?? 0}</strong></div>`
+            + `<div class="d-flex justify-content-between py-1"><span>Estimated Runway</span><strong class="text-primary">${d.runway_months ?? "N/A"} months</strong></div>`;
+    } catch (e) { box.textContent = "Error loading cash runway."; }
+}
+async function runMonteCarlo() {
+    const box = document.getElementById("monteCarloBox");
+    try {
+        const res = await fetch("/api/v1/forecasting/monte-carlo/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token }}" },
+            body: JSON.stringify({
+                initial_balance: Number(document.getElementById("mcInitial").value),
+                monthly_contribution: Number(document.getElementById("mcMonthly").value),
+                years: Number(document.getElementById("mcYears").value),
+                expected_annual_return: Number(document.getElementById("mcReturn").value) / 100
+            })
+        });
+        if (!res.ok) { box.textContent = "Unable to run Monte Carlo simulation."; return; }
+        const d = await res.json();
+        box.innerHTML = `<div class="row text-center g-2"><div class="col-4 p-2 border rounded"><div class="text-muted">P10 (Conservative)</div><strong>${d.p10_final_balance ?? 0}</strong></div>`
+            + `<div class="col-4 p-2 border rounded"><div class="text-muted">P50 (Median)</div><strong class="text-primary">${d.p50_final_balance ?? 0}</strong></div>`
+            + `<div class="col-4 p-2 border rounded"><div class="text-muted">P90 (Optimistic)</div><strong class="text-success">${d.p90_final_balance ?? 0}</strong></div></div>`;
+    } catch (e) { box.textContent = "Error running Monte Carlo simulation."; }
+}
+document.addEventListener("DOMContentLoaded", loadCashRunway);
 </script>
 {% endblock %}
