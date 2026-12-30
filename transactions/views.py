@@ -8,12 +8,18 @@ from django.db.models import Q
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
-from rest_framework import permissions, viewsets
+from rest_framework import permissions, status, viewsets
+from rest_framework.decorators import action
+from rest_framework.request import Request
+from rest_framework.response import Response
 
 from accounts.models import Account
 from core.permissions import IsOwnerOrAdmin
 from core.utils import get_month_bounds
 
+from .bulk_ops import BulkTransactionService
+from .categorizer import TransactionAutoCategorizer
+from .deduplication import TransactionDeduplicationService
 from .models import Transaction, TransactionTag
 from .serializers import (
     ExpenseCategorySerializer,
@@ -147,3 +153,28 @@ class TransactionViewSet(viewsets.ModelViewSet):
 
     def perform_destroy(self, instance: Transaction) -> None:
         TransactionService.delete_transaction(instance)
+
+    @action(detail=False, methods=["post"])
+    def auto_categorize(self, request: Request) -> Response:
+        """Suggest category locally based on title and merchant keywords."""
+        categorizer = TransactionAutoCategorizer()
+        return Response(
+            categorizer.suggest_category(
+                title=request.data.get("title", ""),
+                merchant=request.data.get("merchant", ""),
+                transaction_type=request.data.get("transaction_type", "expense"),
+            )
+        )
+
+    @action(detail=False, methods=["get"])
+    def duplicates(self, request: Request) -> Response:
+        """Detect potential duplicate transactions."""
+        days = int(request.query_params.get("days", 2))
+        return Response({"duplicates": TransactionDeduplicationService.find_potential_duplicates(request.user, date_window_days=days)})
+
+    @action(detail=False, methods=["post"])
+    def bulk_delete(self, request: Request) -> Response:
+        """Soft-delete multiple transactions and reverse balances."""
+        ids = request.data.get("transaction_ids", [])
+        deleted = BulkTransactionService.bulk_delete_transactions(request.user, ids)
+        return Response({"deleted_count": deleted}, status=status.HTTP_200_OK)
