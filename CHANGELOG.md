@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0] - 2026-12-30
+### Added
+- **Calculators & Core Engines**: Offline Tax Estimator (`US`/`IN`/`UK`), Offline Currency Converter, Retirement/FIRE Planner, Financial Ratios Engine, Net Worth Projection Engine, and Interactive Calculators Hub (`/calculators/`).
+- **Security & Performance**: `SecurityHeadersMiddleware`, `PasswordStrengthAnalyzer`, PII masking & IP anonymization, per-user O(1) cache versioning/invalidation, and `DatabaseError`-scoped audit/context logging.
+- **Extended Domain Engines & REST APIs**:
+  - Accounts: Statement Reconciliation, Credit Utilization, and Account Grouping.
+  - Transactions: Rule-based Auto-Categorizer, Duplicate Detector, Split Transactions, and Bulk Operations.
+  - Budgets & Savings: 50/30/20 Analyzer, Budget Rollover, Zero-Based Allocator, Surplus Allocator, and Round-Up Simulator.
+  - Investments & Loans: CAGR/XIRR/Rebalancing, Dividend Tracker, FIFO Tax Lots, Refinance Break-Even, and Credit Card Payoff Trap Simulator.
+  - Analytics, Forecasting & Ops: Z-score/IQR Anomaly Detection, Merchant Cohort Analytics, Seasonality Index, Monte Carlo Wealth Simulation, Cash Runway Estimator, Custom Report Builder, Tax Summary Export, Cash Flow Waterfall, Notification Digest, Session Security Audit, and Admin Diagnostics.
+- **Interactive UI Integrations**: Live UI widgets on Accounts, Budgets, Loans, Forecasting, and Reports pages backed by `/api/v1/` endpoints.
+- **Documentation**: Added `docs/ADR.md`, `docs/FORMULAS.md`, `docs/SECURITY.md`, `docs/RUNBOOK.md`, and expanded `docs/API.md`.
+
 ## [1.0.0] - 2026-12-29
 ### Added
 - Complete 18-app modular Django + DRF + Bootstrap 5 + Chart.js platform.
