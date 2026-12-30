@@ -2,13 +2,31 @@
 {% block title %}Loans & Debt Management — WealthTrack{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <div><h3 class="fw-bold mb-0">Debt &amp; Loan Management</h3><p class="text-muted small mb-0">Track personal, home, education, and credit card debt with EMI schedules</p></div>
+    <div>
+        <h3 class="fw-bold mb-0">Debt &amp; Loan Management</h3>
+        <p class="text-muted small mb-0">Track personal, home, education, and credit card debt with EMI schedules</p>
+    </div>
 </div>
 
 <div class="row g-3 mb-4">
-    <div class="col-md-4"><div class="wt-kpi-card"><div class="wt-kpi-label">Active Loans</div><div class="wt-kpi-value">{{ summary.active_loan_count }}</div></div></div>
-    <div class="col-md-4"><div class="wt-kpi-card"><div class="wt-kpi-label">Total Outstanding</div><div class="wt-kpi-value text-danger">{{ ui_currency }} {{ summary.total_outstanding|floatformat:2 }}</div></div></div>
-    <div class="col-md-4"><div class="wt-kpi-card"><div class="wt-kpi-label">Monthly EMI Total</div><div class="wt-kpi-value text-warning">{{ ui_currency }} {{ summary.total_monthly_emi|floatformat:2 }}</div></div></div>
+    <div class="col-md-4">
+        <div class="wt-kpi-card">
+            <div class="wt-kpi-label">Active Loans</div>
+            <div class="wt-kpi-value">{{ summary.active_loan_count }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="wt-kpi-card">
+            <div class="wt-kpi-label">Total Outstanding</div>
+            <div class="wt-kpi-value text-danger">{{ ui_currency }} {{ summary.total_outstanding|floatformat:2 }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="wt-kpi-card">
+            <div class="wt-kpi-label">Monthly EMI Total</div>
+            <div class="wt-kpi-value text-warning">{{ ui_currency }} {{ summary.total_monthly_emi|floatformat:2 }}</div>
+        </div>
+    </div>
 </div>
 
 <div class="row g-4">
@@ -24,19 +42,26 @@
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <div>
                         <span class="fw-bold">{{ loan.name }}</span>
-                        <span class="badge bg-secondary bg-opacity-10 text-body ms-2">{{ loan.get_loan_type_display }}</span>
-                        <span class="badge {% if loan.status == 'paid_off' %}bg-success{% else %}bg-warning text-dark{% endif %} ms-1">{{ loan.get_status_display }}</span>
+                        <span class="badge bg-secondary bg-opacity-10 text-body ms-2">{{ loan.get_loan_type_display
+                            }}</span>
+                        <span
+                            class="badge {% if loan.status == 'paid_off' %}bg-success{% else %}bg-warning text-dark{% endif %} ms-1">{{
+                            loan.get_status_display }}</span>
                     </div>
                     <div class="d-flex gap-2">
                         <a href="{% url 'loans:detail' loan.id %}" class="btn btn-sm btn-outline-primary">Schedule</a>
-                        <form action="{% url 'loans:delete' loan.id %}" method="post">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+                        <form action="{% url 'loans:delete' loan.id %}" method="post">{% csrf_token %}<button
+                                class="btn btn-sm btn-outline-danger">Delete</button></form>
                     </div>
                 </div>
                 <div class="d-flex justify-content-between small text-muted mb-1">
                     <span>Outstanding: {{ loan.outstanding_balance }} / {{ loan.principal_amount }}</span>
-                    <span>EMI: {{ loan.emi_amount }} @ {{ loan.annual_interest_rate }}% ({{ loan.repayment_progress_pct }}% paid)</span>
+                    <span>EMI: {{ loan.emi_amount }} @ {{ loan.annual_interest_rate }}% ({{ loan.repayment_progress_pct
+                        }}% paid)</span>
                 </div>
-                <div class="progress" style="height: 8px;"><div class="progress-bar bg-success" style="width: {{ loan.repayment_progress_pct }}%;"></div></div>
+                <div class="progress" style="height: 8px;">
+                    <div class="progress-bar bg-success" style="width: {{ loan.repayment_progress_pct }}%;"></div>
+                </div>
             </div>
             {% empty %}
             <p class="text-muted text-center py-4 mb-0">No loans or debts recorded.</p>
@@ -47,32 +72,65 @@
         <div class="wt-card p-4">
             <h6 class="fw-bold mb-3">Record Payment</h6>
             <form method="post">{% csrf_token %}<input type="hidden" name="action" value="record_payment">
-                {% for field in payment_form %}<div class="mb-2"><label class="form-label small fw-semibold">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+                {% for field in payment_form %}<div class="mb-2"><label class="form-label small fw-semibold">{{
+                        field.label }}</label>{{ field }}</div>{% endfor %}
                 <button type="submit" class="btn btn-success w-100 mt-2">Record Payment</button>
             </form>
         </div>
         <div class="wt-card p-4">
             <h6 class="fw-bold mb-3">Add Loan / Debt</h6>
             <form method="post">{% csrf_token %}<input type="hidden" name="action" value="create_loan">
-                {% for field in form %}<div class="mb-2"><label class="form-label small fw-semibold">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+                {% for field in form %}<div class="mb-2"><label class="form-label small fw-semibold">{{ field.label
+                        }}</label>{{ field }}</div>{% endfor %}
                 <button type="submit" class="btn btn-primary w-100 mt-2">Add Loan</button>
             </form>
+        </div>
+        <div class="wt-card p-4">
+            <h6 class="fw-bold mb-2"><i class="bi bi-calculator text-warning me-1"></i>Credit Card Payoff Simulator</h6>
+            <div class="row g-2 mb-2">
+                <div class="col-6"><label class="form-label small">Balance</label><input type="number" id="ccBalance" class="form-control form-control-sm" value="2500"></div>
+                <div class="col-6"><label class="form-label small">APR %</label><input type="number" id="ccApr" class="form-control form-control-sm" value="19.9" step="0.1"></div>
+            </div>
+            <div class="mb-2"><label class="form-label small">Fixed Monthly Payment</label><input type="number" id="ccPay" class="form-control form-control-sm" value="150"></div>
+            <button type="button" class="btn btn-outline-warning btn-sm w-100 mb-2" onclick="runCcPayoff()">Simulate Payoff</button>
+            <div id="ccPayoffBox" class="small text-muted"></div>
         </div>
     </div>
 </div>
 {% endblock %}
 {% block extra_js %}
 <script>
-new Chart(document.getElementById("loanProgressChart"), {
-    type: "bar",
-    data: {
-        labels: {{ chart_labels_json|safe }},
+    new Chart(document.getElementById("loanProgressChart"), {
+        type: "bar",
+        data: {
+            labels: {{ chart_labels_json| safe }},
         datasets: [
-            { label: "Paid Principal", data: {{ chart_paid_json|safe }}, backgroundColor: "rgba(22, 163, 74, 0.8)" },
-            { label: "Outstanding", data: {{ chart_outstanding_json|safe }}, backgroundColor: "rgba(220, 38, 38, 0.8)" }
-        ]
+        { label: "Paid Principal", data: {{ chart_paid_json| safe }}, backgroundColor: "rgba(22, 163, 74, 0.8)" },
+        { label: "Outstanding", data: {{ chart_outstanding_json| safe }}, backgroundColor: "rgba(220, 38, 38, 0.8)" }
+    ]
     },
-    options: { scales: { x: { stacked: true }, y: { stacked: true } } }
+        options: { scales: { x: { stacked: true }, y: { stacked: true } } }
 });
+async function runCcPayoff() {
+    const box = document.getElementById("ccPayoffBox");
+    const csrf = document.querySelector("[name=csrfmiddlewaretoken]")?.value || "";
+    try {
+        const res = await fetch("/api/v1/loans/loans/credit_card_payoff/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+            body: JSON.stringify({
+                balance: document.getElementById("ccBalance").value,
+                apr: document.getElementById("ccApr").value,
+                fixed_payment: document.getElementById("ccPay").value
+            })
+        });
+        if (!res.ok) { box.textContent = "Unable to simulate payoff."; return; }
+        const d = await res.json();
+        const fixed = d.fixed_payment_plan || d;
+        const minPlan = d.minimum_payment_trap || {};
+        box.innerHTML = `<div>Fixed Plan: <strong>${fixed.months_to_payoff ?? "-"} mo</strong> (Interest: ${fixed.total_interest ?? "-"})</div>`
+            + `<div class="text-danger">Minimum Trap: <strong>${minPlan.months_to_payoff ?? "-"} mo</strong> (Interest: ${minPlan.total_interest ?? "-"})</div>`;
+    } catch (e) { box.textContent = "Error running payoff simulation."; }
+}
 </script>
 {% endblock %}
