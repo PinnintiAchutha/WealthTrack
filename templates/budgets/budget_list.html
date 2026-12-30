@@ -58,7 +58,7 @@
             {% endfor %}
         </div>
     </div>
-    <div class="col-lg-4">
+    <div class="col-lg-4 d-flex flex-column gap-4">
         <div class="wt-card p-4">
             <h6 class="fw-bold mb-3">Create Budget</h6>
             <form method="post">{% csrf_token %}
@@ -70,6 +70,22 @@
                 {% endfor %}
                 <button type="submit" class="btn btn-primary w-100 mt-2">Create Budget</button>
             </form>
+        </div>
+        <div class="wt-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold mb-0"><i class="bi bi-pie-chart text-primary me-1"></i>50/30/20 Rule Analyzer</h6>
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadRule503020()">Analyze</button>
+            </div>
+            <div id="rule503020Box" class="small text-muted">Click Analyze to compare Needs, Wants, and Savings against 50/30/20 targets.</div>
+        </div>
+        <div class="wt-card p-4">
+            <h6 class="fw-bold mb-2"><i class="bi bi-sliders text-success me-1"></i>Zero-Based Allocator</h6>
+            <div class="mb-2">
+                <label class="form-label small fw-semibold">Monthly Income</label>
+                <input type="number" id="zbIncome" class="form-control form-control-sm" value="5000" step="100">
+            </div>
+            <button type="button" class="btn btn-outline-success btn-sm w-100 mb-2" onclick="runZeroBased()">Calculate Allocation</button>
+            <div id="zbResultBox" class="small text-muted"></div>
         </div>
     </div>
 </div>
@@ -86,5 +102,35 @@ new Chart(document.getElementById("budgetCompareChart"), {
         ]
     }
 });
+function getCsrfToken() {
+    const el = document.querySelector("[name=csrfmiddlewaretoken]");
+    return el ? el.value : "";
+}
+async function loadRule503020() {
+    const box = document.getElementById("rule503020Box");
+    try {
+        const res = await fetch("/api/v1/budgets/budgets/rule_50_30_20/");
+        if (!res.ok) { box.textContent = "Unable to load 50/30/20 analysis."; return; }
+        const d = await res.json();
+        box.innerHTML = `<div class="d-flex justify-content-between py-1 border-bottom"><span>Needs (Target 50%)</span><strong>${d.needs_pct ?? 0}%</strong></div>`
+            + `<div class="d-flex justify-content-between py-1 border-bottom"><span>Wants (Target 30%)</span><strong>${d.wants_pct ?? 0}%</strong></div>`
+            + `<div class="d-flex justify-content-between py-1"><span>Savings (Target 20%)</span><strong>${d.savings_pct ?? 0}%</strong></div>`;
+    } catch (e) { box.textContent = "Error loading 50/30/20 analysis."; }
+}
+async function runZeroBased() {
+    const box = document.getElementById("zbResultBox");
+    const income = document.getElementById("zbIncome").value || 5000;
+    try {
+        const res = await fetch("/api/v1/budgets/budgets/zero_based/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+            body: JSON.stringify({ monthly_income: income, allocations: { Housing: Number(income)*0.3, Food: Number(income)*0.15, Savings: Number(income)*0.2 } })
+        });
+        if (!res.ok) { box.textContent = "Unable to calculate zero-based allocation."; return; }
+        const d = await res.json();
+        box.innerHTML = `<div>Allocated: <strong>${d.total_allocated ?? 0}</strong> | Unallocated: <strong>${d.unallocated ?? 0}</strong></div>`
+            + `<div class="text-muted">Balanced: ${d.is_balanced ? "Yes" : "No"}</div>`;
+    } catch (e) { box.textContent = "Error running zero-based allocator."; }
+}
 </script>
 {% endblock %}
