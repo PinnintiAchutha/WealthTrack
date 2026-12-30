@@ -14,8 +14,10 @@ from rest_framework.response import Response
 
 from core.permissions import IsOwnerOrAdmin
 
+from .credit_card_simulator import CreditCardPayoffSimulator
 from .forms import LoanForm, LoanPaymentForm
 from .models import Loan, LoanPayment
+from .refinance import LoanRefinanceSimulator
 from .serializers import LoanPaymentSerializer, LoanSerializer
 from .services import LoanService
 
@@ -143,3 +145,46 @@ class LoanViewSet(viewsets.ModelViewSet):
             notes=serializer.validated_data.get("notes", ""),
         )
         return Response(LoanPaymentSerializer(payment).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["post"])
+    def prepayment_simulation(self, request: Request, pk=None) -> Response:
+        """Simulate extra monthly principal payments on a loan."""
+        from decimal import Decimal
+
+        loan = self.get_object()
+        extra = Decimal(str(request.data.get("extra_monthly_payment", "100")))
+        return Response(
+            LoanRefinanceSimulator.simulate_prepayment(
+                loan.outstanding_balance, loan.annual_interest_rate, loan.tenure_months, extra
+            )
+        )
+
+    @action(detail=True, methods=["post"])
+    def refinance_comparison(self, request: Request, pk=None) -> Response:
+        """Compare current loan against a refinancing offer."""
+        from decimal import Decimal
+
+        loan = self.get_object()
+        return Response(
+            LoanRefinanceSimulator.compare_refinance(
+                loan.outstanding_balance,
+                loan.annual_interest_rate,
+                loan.tenure_months,
+                Decimal(str(request.data.get("new_rate_pct", loan.annual_interest_rate))),
+                int(request.data.get("new_tenure_months", loan.tenure_months)),
+                Decimal(str(request.data.get("closing_costs", "0"))),
+            )
+        )
+
+    @action(detail=False, methods=["post"])
+    def credit_card_payoff(self, request: Request) -> Response:
+        """Simulate minimum-payment vs fixed-payment credit card payoff."""
+        from decimal import Decimal
+
+        return Response(
+            CreditCardPayoffSimulator.simulate_payoff(
+                balance=Decimal(str(request.data.get("balance", "1000"))),
+                apr_pct=Decimal(str(request.data.get("apr_pct", "20"))),
+                fixed_monthly_payment=Decimal(str(request.data.get("fixed_monthly_payment", "100"))),
+            )
+        )
