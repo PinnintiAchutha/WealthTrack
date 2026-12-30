@@ -15,10 +15,13 @@ from rest_framework.response import Response
 from core.exceptions import WealthTrackError
 from core.permissions import IsOwnerOrAdmin
 
+from .analytics import InvestmentAnalyticsService
+from .dividends import DividendTrackerService
 from .forms import InvestmentForm, InvestmentTransactionForm
 from .models import Investment, InvestmentTransaction
 from .serializers import InvestmentSerializer, InvestmentTransactionSerializer
 from .services import InvestmentService
+from .tax_lots import FIFOTaxLotCalculator
 
 
 @login_required
@@ -142,3 +145,22 @@ class InvestmentViewSet(viewsets.ModelViewSet):
             notes=serializer.validated_data.get("notes", ""),
         )
         return Response(InvestmentTransactionSerializer(txn).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=False, methods=["get"])
+    def dividends(self, request: Request) -> Response:
+        """Return dividend and interest income summary with yield-on-cost."""
+        return Response(DividendTrackerService.get_income_summary(request.user))
+
+    @action(detail=True, methods=["get"])
+    def realized_gains(self, request: Request, pk=None) -> Response:
+        """Compute FIFO realized capital gains for an investment holding."""
+        inv = self.get_object()
+        return Response(FIFOTaxLotCalculator.calculate_realized_gains(inv))
+
+    @action(detail=False, methods=["post"])
+    def rebalance(self, request: Request) -> Response:
+        """Compute target asset-class rebalancing actions."""
+        from decimal import Decimal
+
+        targets = {k: Decimal(str(v)) for k, v in request.data.get("target_weights", {}).items()}
+        return Response(InvestmentAnalyticsService.compute_rebalancing_plan(request.user, targets))

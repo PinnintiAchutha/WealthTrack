@@ -15,8 +15,11 @@ from core.permissions import IsOwnerOrAdmin
 
 from .forms import BudgetForm
 from .models import Budget, BudgetAlert
+from .rollover import BudgetRolloverService
+from .rule_50_30_20 import Rule503020Analyzer
 from .serializers import BudgetAlertSerializer, BudgetSerializer
 from .services import BudgetService
+from .zero_based import ZeroBasedBudgetAllocator
 
 
 @login_required
@@ -125,6 +128,26 @@ class BudgetViewSet(viewsets.ModelViewSet):
                 "items": serialized_items,
             }
         )
+
+    @action(detail=False, methods=["get"])
+    def rule_50_30_20(self, request: Request) -> Response:
+        """Analyze monthly cash flow against 50/30/20 Needs/Wants/Savings."""
+        return Response(Rule503020Analyzer.analyze_month(request.user))
+
+    @action(detail=True, methods=["get"])
+    def rollover(self, request: Request, pk=None) -> Response:
+        """Compute rollover carry-forward for a monthly budget."""
+        budget = self.get_object()
+        return Response(BudgetRolloverService.get_effective_budget_with_rollover(budget))
+
+    @action(detail=False, methods=["post"])
+    def zero_based(self, request: Request) -> Response:
+        """Evaluate a zero-based budgeting allocation plan."""
+        from decimal import Decimal
+
+        income = Decimal(str(request.data.get("monthly_income", "0")))
+        allocations = request.data.get("allocations", [])
+        return Response(ZeroBasedBudgetAllocator.evaluate_plan(income, allocations))
 
 
 class BudgetAlertViewSet(viewsets.ReadOnlyModelViewSet):

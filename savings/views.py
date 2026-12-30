@@ -16,6 +16,7 @@ from core.permissions import IsOwnerOrAdmin
 
 from .forms import SavingsContributionForm, SavingsGoalForm
 from .models import SavingsContribution, SavingsGoal
+from .optimizer import SavingsOptimizerService
 from .serializers import SavingsContributionSerializer, SavingsGoalSerializer
 from .services import SavingsService
 
@@ -128,3 +129,17 @@ class SavingsGoalViewSet(viewsets.ModelViewSet):
         """Return emergency fund recommendation."""
         months = int(request.query_params.get("months", 6))
         return Response(SavingsService.calculate_emergency_fund_target(request.user, months_coverage=months))
+
+    @action(detail=False, methods=["post"])
+    def allocate_surplus(self, request: Request) -> Response:
+        """Recommend priority-weighted monthly surplus allocation across goals."""
+        from decimal import Decimal
+
+        surplus = Decimal(str(request.data.get("monthly_surplus", "0")))
+        return Response({"allocations": SavingsOptimizerService.allocate_monthly_surplus(request.user, surplus)})
+
+    @action(detail=False, methods=["get"])
+    def roundup_simulation(self, request: Request) -> Response:
+        """Simulate spare-change round-up savings from historical expenses."""
+        step = int(request.query_params.get("round_to", 5))
+        return Response(SavingsOptimizerService.simulate_roundup_savings(request.user, round_to=step))
