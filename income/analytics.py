@@ -3,10 +3,10 @@
 from decimal import Decimal
 from typing import Any
 
+import numpy as np
 from django.db.models import Sum
 from django.db.models.functions import TruncMonth
 from django.utils import timezone
-import numpy as np
 
 from core.utils import calculate_percentage_change, get_year_bounds, quantize_money
 from transactions.models import Transaction
@@ -68,7 +68,7 @@ class IncomeAnalyticsService:
         if total <= Decimal("0.00"):
             return {"stream_count": 0, "hhi": 0.0, "diversification_label": "No Income"}
 
-        hhi = sum((float(Decimal(str(s["total"])) / total) ** 2 for s in streams))
+        hhi = sum(float(Decimal(str(s["total"])) / total) ** 2 for s in streams)
         label = "Highly Diversified" if hhi < 0.4 else ("Moderately Diversified" if hhi < 0.7 else "Concentrated")
         return {"stream_count": len(streams), "hhi": round(hhi, 3), "diversification_label": label}
 

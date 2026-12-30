@@ -104,9 +104,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     @property
     def is_locked(self) -> bool:
         """Check whether account is temporarily locked due to failed logins."""
-        if self.locked_until and self.locked_until > timezone.now():
-            return True
-        return False
+        return bool(self.locked_until and self.locked_until > timezone.now())
 
     @property
     def is_admin_role(self) -> bool:

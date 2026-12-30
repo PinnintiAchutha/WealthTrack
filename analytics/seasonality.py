@@ -3,9 +3,9 @@
 from datetime import date
 from typing import Any
 
+import numpy as np
 from django.db.models import Sum
 from django.db.models.functions import ExtractMonth
-import numpy as np
 
 from transactions.models import Transaction
 
