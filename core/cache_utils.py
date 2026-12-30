@@ -1,11 +1,9 @@
 """Local in-memory caching helpers and automatic invalidation for WealthTrack."""
 
 from collections.abc import Callable
-from typing import Any, TypeVar
+from typing import Any
 
 from django.core.cache import cache
-
-T = TypeVar("T")
 
 DEFAULT_CACHE_TTL_SECONDS = 300
 
@@ -35,7 +33,7 @@ def invalidate_user_caches(user_id: Any) -> int:
     return new_version
 
 
-def cached_user_computation(
+def cached_user_computation[T](
     user_id: Any,
     namespace: str,
     compute_fn: Callable[[], T],

@@ -2,7 +2,6 @@
 
 from typing import Any
 
-
 DEFAULT_EXPENSE_RULES: dict[str, tuple[str, ...]] = {
     "Groceries": ("grocery", "supermarket", "freshmart", "wholefoods", "trader", "aldi", "kroger", "walmart"),
     "Dining Out": ("cafe", "coffee", "starbucks", "restaurant", "bistro", "pizza", "burger", "dining"),

@@ -3,7 +3,6 @@
 import hashlib
 import math
 import re
-from typing import Callable
 
 from django.http import HttpRequest, HttpResponse
 from django.utils.deprecation import MiddlewareMixin

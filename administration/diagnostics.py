@@ -2,8 +2,8 @@
 
 from typing import Any
 
-from django.db.migrations.executor import MigrationExecutor
 from django.db import connections
+from django.db.migrations.executor import MigrationExecutor
 from django.utils import timezone
 
 from accounts.models import Account

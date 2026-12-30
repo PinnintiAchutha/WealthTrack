@@ -1,7 +1,5 @@
 """Duplicate transaction detection service for WealthTrack."""
 
-from datetime import timedelta
-from decimal import Decimal
 from typing import Any
 
 from transactions.models import Transaction
