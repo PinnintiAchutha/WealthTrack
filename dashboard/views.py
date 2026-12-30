@@ -12,6 +12,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .services import DashboardService
+from .waterfall import CashFlowWaterfallService
 
 
 def _parse_date(val: str | None) -> date | None:
@@ -76,3 +77,12 @@ class DashboardSummaryAPIView(APIView):
                 "trend_expenses": data["trend_expenses"],
             }
         )
+
+
+class CashFlowWaterfallAPIView(APIView):
+    """REST API endpoint for monthly cash flow waterfall."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request: Request) -> Response:
+        return Response(CashFlowWaterfallService.get_monthly_waterfall(request.user))

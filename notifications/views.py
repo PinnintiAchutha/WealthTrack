@@ -9,6 +9,7 @@ from rest_framework.decorators import action
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from .digest import FinancialDigestService
 from .models import Notification
 from .serializers import NotificationSerializer
 from .services import NotificationService
@@ -66,3 +67,8 @@ class NotificationViewSet(viewsets.ModelViewSet):
     def mark_all_read(self, request: Request) -> Response:
         updated = NotificationService.mark_all_read(request.user)
         return Response({"marked_read": updated})
+
+    @action(detail=False, methods=["get"])
+    def digest(self, request: Request) -> Response:
+        days = int(request.query_params.get("days", 7))
+        return Response(FinancialDigestService.build_digest(request.user, days=days))

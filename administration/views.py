@@ -15,6 +15,7 @@ from authentication.models import User
 from core.permissions import IsAdminRole
 from transactions.models import ExpenseCategory, IncomeCategory
 
+from .diagnostics import SystemDiagnosticsService
 from .services import AdminDashboardService
 
 
@@ -117,3 +118,12 @@ class AdminStatsAPIView(APIView):
                 "volume": AdminDashboardService.get_platform_financial_volume(),
             }
         )
+
+
+class AdminDiagnosticsAPIView(APIView):
+    """Admin-only REST API endpoint for system diagnostics."""
+
+    permission_classes = [permissions.IsAuthenticated, IsAdminRole]
+
+    def get(self, request: Request) -> Response:
+        return Response(SystemDiagnosticsService.run_diagnostics())
