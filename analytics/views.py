@@ -11,6 +11,9 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .anomalies import SpendingAnomalyDetector
+from .merchant_analytics import MerchantAnalyticsService
+from .seasonality import SeasonalityAnalyzer
 from .services import AnalyticsService
 
 
@@ -56,3 +59,32 @@ class AnalyticsAPIView(APIView):
                 "health_score": AnalyticsService.calculate_financial_health_score(request.user),
             }
         )
+
+
+class AnomaliesAPIView(APIView):
+    """REST API endpoint for statistical spending anomaly detection."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request: Request) -> Response:
+        z = float(request.query_params.get("z_threshold", 2.0))
+        return Response({"anomalies": SpendingAnomalyDetector.detect_anomalies(request.user, z_threshold=z)})
+
+
+class MerchantInsightsAPIView(APIView):
+    """REST API endpoint for merchant concentration analytics."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request: Request) -> Response:
+        return Response(MerchantAnalyticsService.get_merchant_insights(request.user))
+
+
+class SeasonalityAPIView(APIView):
+    """REST API endpoint for 12-month seasonal spending index."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request: Request) -> Response:
+        year = request.query_params.get("year")
+        return Response(SeasonalityAnalyzer.compute_seasonal_index(request.user, year=int(year) if year else None))
